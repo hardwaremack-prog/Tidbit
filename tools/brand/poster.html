@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(fonts/EBGaramond.ttf)}
+@font-face{font-family:GI;src:url(fonts/EBGaramond-Italic.ttf)}
+html,body{margin:0}
+.p{position:relative;width:1800px;height:2400px;background:#f3efdf;overflow:hidden;font-family:GI;color:#3a3832}
+h1{position:absolute;left:120px;top:90px;margin:0;font:400 190px/1 G;letter-spacing:-3px;color:#2d2b27}
+h1 small{font-size:40px;letter-spacing:0;vertical-align:top;margin-left:6px}
+.sub{position:absolute;left:128px;top:300px;font:italic 400 40px/1.3 GI;color:#6a665c}
+img.x{position:absolute;left:250px;top:560px;width:1318px}
+.l{position:absolute;width:300px;font-size:25px;line-height:1.28}
+.l b{font-family:GI;font-weight:600;display:block;font-size:28px;margin-bottom:2px;color:#2d2b27}
+svg{position:absolute;left:0;top:0}
+.logo{position:absolute;right:110px;bottom:90px;width:150px}
+.foot{position:absolute;left:120px;bottom:100px;font:italic 24px GI;color:#8a8579}
+</style></head><body><div class="p">
+<h1>Tidbit<small>™</small></h1>
+<div class="sub">A tiny Tidy computer. Small, but every bit useful.</div>
+<img class="x" src="xray.png">
+<svg id="ld" width="1800" height="2400" stroke="#6b675d" stroke-width="1.6" fill="none"></svg>
+<div class="l" style="left:420px;top:360px"><b>Three buttons</b>Left, right and a middle one: tap it for the menu, hold it to go back.</div>
+<div class="l" style="left:1230px;top:380px"><b>Display</b>0.96-inch two-colour OLED, 128 by 64 pixels: blue up top, a yellow strip for hints along the bottom.</div>
+<div class="l" style="left:1420px;top:740px"><b>Built-in speaker</b>28 mm, with an eight-voice synthesizer for MIDI songs and game sounds.</div>
+<div class="l" style="left:80px;top:760px"><b>The brain</b>ESP32: two cores at 240 MHz, 520 KB of RAM, Wi-Fi and Bluetooth.</div>
+<div class="l" style="left:80px;top:1160px"><b>USB on the side</b>For new firmware, from the web flasher.</div>
+<div class="l" style="left:1440px;top:1500px"><b>The floppy slot</b>A microSD card for your files and music, managed from the web page.</div>
+<div class="l" style="left:1330px;top:2000px"><b>Amplifier</b>PAM8302, switched off when it's quiet so there's no hiss.</div>
+<div class="l" style="left:960px;top:2050px"><b>The face</b>Tidbit's little logo, pressed into the plastic.</div>
+<div class="l" style="left:600px;top:2050px"><b>Battery</b>1000 mAh lithium cell, charged over USB-C on the back.</div>
+<div class="l" style="left:240px;top:1990px"><b>Power</b>A boost board makes a steady 5 volts.</div>
+<div class="l" style="left:60px;top:1500px"><b>Cooling vents</b>Low on both sides, the way they used to be.</div>
+<div class="l" style="left:1460px;top:1180px;width:280px"><b>The base</b>Stepped in, with a shadow line across the front.</div>
+<img class="logo" src="logo.png">
+<div class="foot">Tidbit Computer 512K · Made with a NodeMCU ESP32 · github.com/hardwaremack-prog/Tidbit</div>
+</div><script>
+const T={"Three buttons": [700, 170], "Display": [900, 500], "Built-in speaker": [1080, 600], "The brain": [360, 460], "USB on the side": [285, 505], "The floppy slot": [985, 868], "Amplifier": [760, 760], "The face": [738, 985], "Battery": [520, 1015], "Power": [570, 800], "Cooling vents": [420, 880], "The base": [1100, 935]}, sc=1318/1388;
+for(const el of document.querySelectorAll('.l')){
+  const n=el.querySelector('b').textContent, t=T[n]; if(!t) continue;
+  const tx=250+6*0+t[0]*sc, ty=560+t[1]*sc, r=el.getBoundingClientRect();
+  const cx=Math.max(r.left-6,Math.min(tx,r.right+6)), cy=ty<r.top?r.top-8:ty>r.bottom?r.bottom+8:(r.top+r.bottom)/2;
+  const sx=(tx>=r.left&&tx<=r.right)?tx:(tx<r.left?r.left-8:r.right+8);
+  const sy=(ty>=r.top&&ty<=r.bottom)?ty:cy;
+  document.getElementById('ld').insertAdjacentHTML('beforeend',`<path d="M${sx},${sy} L${tx},${ty}"/><circle cx="${tx}" cy="${ty}" r="3.5" fill="#6b675d" stroke="none"/>`);
+}
+</script></body></html>

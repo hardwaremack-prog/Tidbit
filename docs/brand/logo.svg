@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420" width="400" height="420">
+  <title>Tidbit</title>
+  <defs>
+    <!-- a little wobble so it looks painted with a brush -->
+    <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+    </filter>
+  </defs>
+  <g filter="url(#brush)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- the little computer, in grey -->
+    <path d="M118 92 C 116 170, 120 250, 117 318" stroke="#55545c" stroke-width="13"/>
+    <path d="M124 82 C 190 76, 250 80, 290 84" stroke="#55545c" stroke-width="11"/>
+    <path d="M302 96 C 304 180, 300 250, 303 322" stroke="#55545c" stroke-width="9"/>
+    <path d="M110 338 C 180 342, 250 340, 312 336" stroke="#55545c" stroke-width="10"/>
+    <path d="M128 356 C 190 360, 240 358, 292 355" stroke="#55545c" stroke-width="5"/>
+    <!-- the screen: blue on top, the yellow strip under it, like the real OLED -->
+    <path d="M160 125 C 200 121, 240 122, 262 126 C 266 160, 265 185, 262 205" stroke="#2f7fd6" stroke-width="9"/>
+    <path d="M152 133 C 150 165, 151 190, 154 207" stroke="#2f7fd6" stroke-width="7"/>
+    <path d="M150 222 C 190 226, 232 225, 266 220" stroke="#f2c21b" stroke-width="10"/>
+    <!-- a happy face on it -->
+    <path d="M186 158 l 1 9" stroke="#2f7fd6" stroke-width="9"/>
+    <path d="M230 157 l 1 9" stroke="#2f7fd6" stroke-width="9"/>
+    <path d="M182 184 C 196 198, 220 199, 236 183" stroke="#2f7fd6" stroke-width="6"/>
+    <!-- the floppy slot, with an SD card peeking out -->
+    <path d="M210 280 C 236 279, 256 280, 276 281" stroke="#55545c" stroke-width="6"/>
+    <path d="M228 278 l 0 -14 l 22 0 l 6 6 l 0 8" stroke="#8a5cd6" stroke-width="5"/>
+    <!-- the three buttons on top -->
+    <path d="M168 62 l 2 -8" stroke="#e0412f" stroke-width="10"/>
+    <path d="M206 61 l 1 -9" stroke="#2e9e5b" stroke-width="10"/>
+    <path d="M244 62 l 2 -8" stroke="#2f7fd6" stroke-width="10"/>
+    <!-- Bluetooth waves -->
+    <path d="M330 170 C 342 182, 342 202, 330 214" stroke="#f08a24" stroke-width="7"/>
+    <path d="M346 152 C 368 176, 368 210, 346 232" stroke="#f08a24" stroke-width="6"/>
+    <path d="M363 136 C 392 170, 392 216, 363 250" stroke="#f08a24" stroke-width="5"/>
+    <!-- a music note -->
+    <path d="M70 250 C 72 220, 71 205, 72 188 C 84 192, 92 196, 98 204" stroke="#e0412f" stroke-width="6"/>
+    <path d="M60 252 C 66 244, 78 246, 74 256 C 70 264, 56 262, 60 252 Z" stroke="#e0412f" stroke-width="6" fill="#e0412f"/>
+  </g>
+  <text x="200" y="404" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" fill="#3a3940" letter-spacing="1">Tidbit</text>
+</svg>

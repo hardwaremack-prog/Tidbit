@@ -15,12 +15,16 @@ part = "all";
 /* [Body] */
 W   = 61;        // width
 H   = 72;        // height at the front
-D1  = 46;        // depth of the front shell
+D1  = 49;        // depth of the front shell
 D2  = 20;        // depth of the back cap
 SLOPE = 10;      // how much lower the back cap's top is at the very back
 wall = 2.0;      // side / top / bottom walls
 face = 2.4;      // the front face
 r_out = 5;       // corner rounding
+base_h = 8;      // the 128K-style base: sides step in below this height
+base_side = 2;   // how far the base steps in at the sides
+groove_h = 1.6;  // the shadow line across the front, over the base
+groove_d = 2.2;
 
 /* [Parts inside] */
 oled_pcb   = [27.8, 28.2];     // 0.96" SSD1306 module (width, height)
@@ -46,6 +50,12 @@ module rrect(size, r) {           // a rounded rectangle in XY
 }
 // the outer body: front shell (Y 0..D1) + back cap (Y D1..D1+D2) with a sloped top
 module body_outer() {
+  difference() {
+    body_main();
+    for (x = [-1, W - base_side]) translate([x, -1, -1]) cube([base_side + 1, D1 + D2 + 2, base_h + 1]);
+  }
+}
+module body_main() {
   hull() {
     for (x = [r_out, W - r_out]) {
       translate([x, r_out, H - r_out]) sphere(r_out);                 // the front top edge
@@ -64,7 +74,13 @@ module body_inner() {
     translate([wall, D1 + D2 - wall - eps, wall]) cube([W - 2 * wall, eps, H - SLOPE - 2 * wall]);
   }
 }
-module shell() { difference() { body_outer(); body_inner(); } }
+module shell() { difference() { body_outer(); body_inner2(); } }
+module body_inner2() {             // the walls step in with the base
+  difference() {
+    body_inner();
+    for (x = [-1, W - base_side - wall]) translate([x, -1, -1]) cube([base_side + wall + 1, D1 + D2 + 2, base_h + wall + 1]);
+  }
+}
 
 // ---------------------------------------------------------------- front details
 module bezel_cut() {                // the recessed "CRT" around the screen, with sloped sides
@@ -83,7 +99,7 @@ module slot_cut() {
   translate([sd_x, -eps, sd_shelf_z + 2.5 - slot[1] / 2 - 1.2]) rotate([-90, 0, 0]) cylinder(r = 2.2, h = 0.8);
 }
 module logo_cut() {                 // Tidbit's little smiling face, pressed into the chin
-  s = 7; x0 = 8; z0 = 6; d = 0.6;
+  s = 7; x0 = 8; z0 = 11.5; d = 0.6;
   translate([0, -eps, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(d) translate([x0, z0]) {
     difference() { rrect([s, s], 1.6); translate([0.9, 0.9]) rrect([s - 1.8, s - 1.8], 1); }
     translate([2.0, 3.9]) square([0.9, 1.2]);       // eyes
@@ -151,14 +167,20 @@ module front() {
     union() {
       intersection() { shell(); translate([-1, -1, -1]) cube([W + 2, D1 + 1, H + 2]); }
       intersection() {
-        union() { oled_pocket(); sd_shelf(); speaker_mount(); button_ledges(); front_blocks(); }
+        union() { oled_pocket(); sd_shelf(); speaker_mount(); button_ledges(); front_blocks(); groove_backing(); }
         body_outer();
       }
       feet_front();
     }
-    bezel_cut(); window_cut(); slot_cut(); logo_cut();
+    bezel_cut(); window_cut(); slot_cut(); logo_cut(); base_groove(); side_vents();
     grille_slots(); button_holes(); button_marks();
   }
+}
+// the 128K look: a dark shadow line over the base across the front, and vents low on the sides
+module base_groove() { translate([-1, -1, base_h]) cube([W + 2, groove_d + 1, groove_h]); }
+module groove_backing() { translate([wall, face - 0.5, base_h - 1.5]) cube([W - 2 * wall, groove_d + 1.2, groove_h + 3]); }
+module side_vents() {
+  for (side = [0, 1]) for (i = [0:8]) translate([side ? W - wall - 1 : -1, 8 + i * 3.2, base_h + 2.5]) cube([wall + 2, 1.4, 7]);
 }
 module feet_front() { for (x = [7, W - 7]) translate([x, 7, -0.8]) cylinder(d = 7, h = 0.8 + eps); }
 
@@ -195,15 +217,31 @@ module back() {
     translate([switch_x - 3.5, D1 + D2 - wall - 1, switch_z - 1.5]) cube([7, wall + 2, 3]);
     // the ESP32 board's USB, for flashing and updates (left side)
     translate([-1, mcu_usb_y - 6, mcu_usb_z - 4.5]) cube([wall + 2, 12, 9]);
+    // the name on the back, pressed into the plastic (reads right from behind)
+    back_label();
     // vents on the sloped top, like the old ones
     for (i = [0:4]) translate([W / 2 - 18, D1 + 3 + i * 3.2, H - SLOPE * (3 + i * 3.2) / D2 - 6]) cube([36, 1.6, 10]);
+  }
+}
+label1 = "Tidbit Computer";     // the name on the back
+label2 = "512K";
+label_font = "Liberation Sans:style=Bold";
+module back_label() {
+  translate([W / 2, D1 + D2 + eps, 40]) rotate([90, 0, 0]) mirror([1, 0, 0]) linear_extrude(0.7) {
+    text(label1, size = 4.2, font = label_font, halign = "center", valign = "baseline");
+    translate([0, -8.5]) text(label2, size = 6.5, font = label_font, halign = "center", valign = "baseline");
+  }
+  // a thin rounded frame around it, like an old maker's plate
+  translate([W / 2, D1 + D2 + eps, 37]) rotate([90, 0, 0]) linear_extrude(0.5) difference() {
+    offset(2.5) square([46, 13], center = true);
+    offset(2) square([46, 13], center = true);
   }
 }
 module lip() {
   difference() {
     union() {
-      translate([wall + 0.3, D1 - 4, wall + 0.3]) cube([W - 2 * wall - 0.6, 6, H - 2 * wall - 3]);
-      translate([wall - 1, D1, wall - 1]) cube([W - 2 * wall + 2, 2, H - 2 * wall - 1]);     // joins it to the cap's walls
+      translate([wall + 0.3, D1 - 4, base_h + 0.5]) cube([W - 2 * wall - 0.6, 6, H - wall - base_h - 3.2]);
+      translate([wall - 1, D1, base_h]) cube([W - 2 * wall + 2, 2, H - wall - base_h - 1]);     // joins it to the cap's walls
     }
     translate([wall + 1.8, D1 - 5, wall + 1.8]) cube([W - 2 * wall - 3.6, 8, H - 2 * wall - 6]);
     for (p = screw_pts) translate([p[0] - 4.5, D1 - 5, p[1] - 4.5]) cube([9, 5, 9]);
@@ -234,7 +272,7 @@ module layout() {
   pc = screen_z - oled_win_up;
   color("#1d6fb8") translate([W / 2 - oled_pcb[0] / 2, face + 0.2, pc - oled_pcb[1] / 2]) cube([oled_pcb[0], 3, oled_pcb[1]]);         // OLED
   color("#7a5cc0") translate([sd_x - sd_board[0] / 2, face + 0.2, sd_shelf_z]) cube([sd_board[0], sd_board[1], 3.5]);                  // microSD module
-  color("#3a9d5d") translate([(W - 50) / 2, face + 0.5, wall]) cube([50, 34, 6]);                                                         // LiPo battery
+  color("#3a9d5d") translate([(W - 50) / 2, face + groove_d + 1, wall]) cube([50, 34, 6]);                                                         // LiPo battery
   color("#d34b3a") translate([wall + 2, D1 + D2 - wall - 0.8 - 4.8, 21]) cube([51.5, 4.8, 28.3]);                                       // ESP32 board
   color("#e0a92c") translate([usbc_x - 8.6, D1 + D2 - wall - 28, wall]) cube([17.2, 28, 3.5]);                                         // TP4056 charger
   color("#e07b2c") translate([wall + 2, 8, sd_shelf_z]) cube([17, 36, 6]);                                                               // MT3608 boost
@@ -243,12 +281,49 @@ module layout() {
   for (i = [-1:1]) color("#222") translate([W / 2 + i * btn_dx - 3, btn_y - 3, H + stem_out - tact_h]) { cube([6, 6, 3.5]); translate([3, 3, 0]) cylinder(d = 3.5, h = tact_h); }
 }
 
+// ---------------------------------------------------------------- see-through, for the poster
+module xray() {
+  pc = screen_z - oled_win_up;
+  // the parts, a little more detailed
+  translate([W / 2 - oled_pcb[0] / 2, face + 0.2, pc - oled_pcb[1] / 2]) {                       // OLED
+    color("#1d5fa8") translate([0, 1.6, 0]) cube([oled_pcb[0], 1.4, oled_pcb[1]]);
+    color("#101018") translate([0.8, 0, 5]) cube([oled_pcb[0] - 1.6, 1.6, 16]);
+    color("#e8c838") for (i = [0:3]) translate([8.6 + i * 2.54, 1.6, oled_pcb[1] - 2.5]) cube([0.7, 9, 0.7]);
+  }
+  translate([sd_x - sd_board[0] / 2, face + 0.2, sd_shelf_z]) {                                  // microSD module + card
+    color("#2a5fb0") cube([sd_board[0], sd_board[1], 1.6]);
+    color("#c9ccd2") translate([sd_board[0] / 2 - 7, 0, 1.6]) cube([14, 15, 1.8]);
+    color("#7b4fc9") translate([sd_board[0] / 2 - 5.5, -2.6, 2.1]) cube([11, 15, 0.8]);
+    color("#e8c838") for (i = [0:5]) translate([3 + i * 2.54 + 2, sd_board[1] - 2, -6]) cube([0.7, 0.7, 6]);
+  }
+  color("#b8c4cf") translate([(W - 50) / 2, face + groove_d + 1, wall]) cube([50, 34, 6]);        // battery
+  color("#d7263d") translate([(W - 50) / 2 + 44, face + groove_d + 35, wall + 2]) cube([1.2, 8, 1.2]);
+  translate([wall + 2, D1 + D2 - wall - 0.8 - 4.8, 21]) {                                         // ESP32 board
+    color("#1b2a4a") translate([0, 3.2, 0]) cube([51.5, 1.6, 28.3]);
+    color("#c9ccd2") translate([16, 0, 4]) cube([18, 3.2, 20]);
+    color("#a8acb3") translate([-1, 1, 11]) cube([6, 3, 7.6]);
+    color("#e8c838") for (r = [0, 1]) for (i = [0:18]) translate([2 + i * 2.54, -8, 1.3 + r * 25.4]) cube([0.6, 11, 0.6]);
+  }
+  color("#2e7d4f") translate([usbc_x - 8.6, D1 + D2 - wall - 28, wall]) cube([17.2, 28, 1.6]);   // TP4056
+  color("#c9ccd2") translate([usbc_x - 4.5, D1 + D2 - wall - 7, wall + 1.6]) cube([9, 7, 3.2]);
+  translate([wall + 2, 8, sd_shelf_z]) { color("#2a5fb0") cube([17, 36, 1.6]); color("#333") translate([4, 14, 1.6]) cube([9, 9, 4]); }   // boost
+  translate([W - wall - 5.5, 24, 34]) rotate([0, 90, 0]) { color("#222") cylinder(d = speaker_d - 0.4, h = 4); color("#b0b4ba") translate([0, 0, 4]) cylinder(d = 10, h = 1.2); }
+  color("#7b4fc9") translate([wall + 24, 20, sd_shelf_z]) cube([16, 12, 1.6]);                     // amp
+  color("#b9b1a2") translate([W / 2, btn_y, H + stem_out - tact_h - 1]) buttons();
+  for (i = [-1:1]) translate([W / 2 + i * btn_dx - 3, btn_y - 3, H + stem_out - tact_h]) { color("#333") cube([6, 6, 3.5]); color("#222") translate([3, 3, 0]) cylinder(d = 3.5, h = tact_h); }
+  if ($show_shell) { color("#efe9dc") front(); color("#e6dfd0") back(); }
+}
+$show_shell = true;
+
 // ---------------------------------------------------------------- what to show
 if (part == "front") front();
 else if (part == "back") rotate([-90, 0, 0]) translate([0, -D1 - D2, 0]) back();
 else if (part == "buttons") buttons();
 else if (part == "front_print") translate([0, 0, 0]) rotate([90, 0, 0]) front();
 else if (part == "layout") layout();
+else if (part == "xray") xray();
+else if (part == "xray_parts") { $show_shell = false; xray(); }
+else if (part == "xray_shell") { color("#efe9dc") front(); color("#e6dfd0") back(); }
 else if (part == "assembled") { color("#e9e2d3") front(); color("#d8cfbd") back();
   color("#222") translate([W / 2 - oled_win[0] / 2, face + 0.2, screen_z - oled_win[1] / 2]) cube([oled_win[0], 0.4, oled_win[1]]); }
 else { color("#e9e2d3") front(); color("#d8cfbd") translate([W + 15, 0, 0]) back(); color("#b9b1a2") translate([W / 2, -30, 0]) buttons(); }

@@ -1,5 +1,7 @@
 # Tidbit
 
+<p align="center"><img src="docs/brand/logo.png" alt="Tidbit logo" width="180"></p>
+
 **A tiny Tidy gadget: small, but every bit useful.** Tidbit is a little classic-computer-shaped box with a cheap NodeMCU ESP32 and the $2 yellow-and-blue OLED inside. It turns the same pages Tidy OLED shows on the Pi 400 (weather, news, stocks, the sunlit earth, the clocks), plays five games and MIDI music on its own speaker, and keeps your files on a microSD card that goes in the front, where the floppy drive would be. Pair a Bluetooth keyboard, or just use the three buttons on top. Join its Wi-Fi and its web page opens with your **Files** at the top.
 
 <p align="center">
@@ -8,6 +10,11 @@
 </p>
 
 ![Tidbit's faces](docs/faces.png)
+
+<p align="center">
+  <img src="docs/brand/poster.png" alt="Inside Tidbit: a see-through poster of every part" width="49%">
+  <img src="docs/brand/ad.png" alt="A retro newspaper ad: The right size at the right price, only $195.00" width="49%">
+</p>
 
 **[Install it from your browser →](https://hardwaremack-prog.github.io/Tidbit/)** (Chrome or Edge on a computer)
 
@@ -83,9 +90,11 @@ Three printed parts, no supports. Open [`case/tidbit_case.scad`](case/tidbit_cas
 | [`tidbit_back.stl`](case/stl/tidbit_back.stl) | back face down |
 | [`tidbit_button_bar.stl`](case/stl/tidbit_button_bar.stl) | flat |
 
-It's 61 × 66 × 72 mm. The microSD card goes in the front slot (contacts down, like a floppy). The battery's charging USB-C and the power switch are on the back, and the ESP32's own USB is on the left side for updates. The speaker sits behind the grille on the right.
+It's 61 × 69 × 72 mm, shaped like the old 128K: a stepped-in base with a shadow line across the front, cooling vents low on both sides, a sloped back with vents, and **Tidbit Computer 512K** pressed into the back. The microSD card goes in the front slot (contacts down, like a floppy). The battery's charging USB-C and the power switch are on the back, and the ESP32's own USB is on the left side for updates. The speaker sits behind the grille on the right.
 
 ![Where everything goes](docs/case-inside.png)
+
+![The name on the back](docs/case-label.png)
 
 ### Putting it together
 
