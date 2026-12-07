@@ -37,6 +37,14 @@
 
 *These pictures come from the real screen code running in the [simulator](#the-simulator).*
 
+## The keyboard and mouse to match
+
+![Tidbit Keyboard](docs/keyboard.png)
+
+A full-size **Tidbit Keyboard** (65 MX-style keys, hand-wired, on a NodeMCU ESP32) and a one-button **Tidbit Mouse** (ESP32-C3 + PMW3610 optical sensor), both Bluetooth LE and both 3D-printed in the old 128K style. Parts, printing and wiring: **[accessories/](accessories/README.md)**.
+
+<img src="docs/mouse.png" alt="Tidbit Mouse" width="60%">
+
 ## Parts (about $25–35)
 
 | Qty | Part | Look for | About |

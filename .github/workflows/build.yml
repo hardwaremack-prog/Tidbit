@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['firmware/**', '.github/workflows/build.yml']
+    paths: ['firmware/**', 'accessories/*/firmware/**', '.github/workflows/build.yml']
 
 permissions:
   contents: write
@@ -28,8 +28,14 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio 'esptool<5'
 
-      - name: Build
+      - name: Build Tidbit
         run: pio run -d firmware -e tidbit
+
+      - name: Build the keyboard
+        run: pio run -d accessories/keyboard/firmware -e keyboard
+
+      - name: Build the mouse
+        run: pio run -d accessories/mouse/firmware -e mouse
 
       - name: Put the firmware in place for the flasher
         run: |
@@ -41,6 +47,12 @@ jobs:
           esptool.py --chip esp32 merge_bin -o flash/tidbit.bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
             0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 $APP0 0x10000 $B/firmware.bin
           cp $B/firmware.bin flash/tidbit-update.bin
+          K=accessories/keyboard/firmware/.pio/build/keyboard
+          esptool.py --chip esp32 merge_bin -o flash/tidbit-keyboard.bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 $K/bootloader.bin 0x8000 $K/partitions.bin 0xe000 $APP0 0x10000 $K/firmware.bin
+          M=accessories/mouse/firmware/.pio/build/mouse
+          esptool.py --chip esp32c3 merge_bin -o flash/tidbit-mouse.bin --flash_mode dio --flash_freq 80m --flash_size 4MB \
+            0x0 $M/bootloader.bin 0x8000 $M/partitions.bin 0xe000 $APP0 0x10000 $M/firmware.bin
           python3 -c "import json; m=json.load(open('manifest.json')); m['version']='$V'; json.dump(m, open('manifest.json','w'), indent=2)"
           ls -la flash
           git config user.name "github-actions[bot]"

@@ -51,6 +51,17 @@ a{color:#3c8dbc}
   </div>
 
   <div class="card">
+    <h2 style="margin-top:0">The keyboard and mouse</h2>
+    <img class="wide" src="docs/keyboard.png" alt="Tidbit Keyboard">
+    <p><b>Tidbit Keyboard</b> runs on a NodeMCU ESP32, the same board as Tidbit:</p>
+    <esp-web-install-button manifest="manifest-keyboard.json"><button slot="activate">Install the keyboard</button></esp-web-install-button>
+    <img class="wide" src="docs/mouse.png" alt="Tidbit Mouse">
+    <p><b>Tidbit Mouse</b> runs on an ESP32-C3 SuperMini:</p>
+    <esp-web-install-button manifest="manifest-mouse.json"><button slot="activate">Install the mouse</button></esp-web-install-button>
+    <p class="muted">Then on Tidbit: menu → Bluetooth keyboard → Pair, and switch the keyboard or mouse on. They work with phones and computers too.</p>
+  </div>
+
+  <div class="card">
     <h2 style="margin-top:0">Then</h2>
     <ol>
       <li>On your phone, join the Wi-Fi called <code>Tidbit-XXXX</code> (password <code>tidbit123</code>). Its page opens by itself, or go to <code>10.1.1.250</code>.</li>
