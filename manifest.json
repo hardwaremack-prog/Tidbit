@@ -5,7 +5,12 @@
   "builds": [
     {
       "chipFamily": "ESP32",
-      "parts": [{ "path": "flash/tidbit.bin", "offset": 0 }]
+      "parts": [
+        {
+          "path": "flash/tidbit.bin",
+          "offset": 0
+        }
+      ]
     }
   ]
 }
