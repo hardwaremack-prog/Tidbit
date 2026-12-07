@@ -1,0 +1,22 @@
+Qty,Part,What to look for,Approx. price (USD),Notes
+1,ESP32 NodeMCU board,"NodeMCU-32S or ESP32 DevKit V1 (30 or 38 pin), 55 mm long or less, original ESP32 (not S2/S3/C3)",4-7,Its own USB port is reachable through the left side for updates
+1,OLED screen,"0.96 inch SSD1306 128x64 I2C, yellow/blue two-colour, 4 pins (VCC GND SCL SDA)",2-3,The same one TidyOS and The Shelf use
+1,microSD adapter module,"SPI micro SD card adapter, 6 pins (CS SCK MOSI MISO VCC GND), about 42 x 24 mm",1-2,The card slot faces the front: this is the floppy slot
+1,microSD card,"Any size, formatted FAT32 (32 GB or smaller is easiest)",4-6,Holds your files and MIDI songs
+1,Mono amplifier,"PAM8302 2.5 W class-D mono amp board",1-4,Has a shutdown (SD) pin Tidbit uses to stop hiss
+1,Speaker,"28 mm round, 8 ohm, 0.5-1 W",1-2,Glues into the ring on the right side
+3,Tactile switches,"6 x 6 x 13 mm (tall round stem)",0.30,Snap into the printed button bar
+1,LiPo battery,"1S 3.7 V, 1000-1200 mAh, no bigger than 50 x 34 x 6 mm (603450 / 503450), with protection",5-8,Slides in under the SD shelf
+1,Charger board,"TP4056 USB-C charger with protection (DW01, 6 pins: B+ B- OUT+ OUT- IN+ IN-)",1,Its USB-C pokes out the back for charging
+1,Boost converter,"MT3608 step-up module",1,Turn its little screw until it puts out 5.0 V BEFORE connecting the ESP32
+1,Slide switch,"SS12D00 mini slide switch (or any small SPDT)",0.20,Power on/off on the back
+2,Resistors,"100 k ohm, 1/4 W",0.05,Let Tidbit read its battery level (GPIO 34)
+1,Wire,"26-28 AWG silicone wire or Dupont jumpers, heat-shrink",2,
+4,Screws,"M3 x 25 mm countersunk",0.50,Back cap to the front shell
+1,Filament,"about 60 g PLA or PETG (cream / platinum looks classic)",1.50,Three printed parts
+,,,,
+,Total,,about 25-35,
+,,,,
+,Optional,,,
+1,Bluetooth keyboard,"A Bluetooth LE (4.0/5.0) keyboard, a mini keyboard with touchpad, or a BLE mouse",10-20,You can also use the three buttons or the web page
+1,Foam tape,"Double-sided foam tape",1,Holds the ESP32 board to the back cap

@@ -1,0 +1,49 @@
+# Builds the Tidbit firmware whenever its source changes (or from the Actions tab), then puts it where
+# the web flasher (index.html) and the "Update firmware" button on Tidbit's own page look for it.
+name: Build Tidbit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/build.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: pip install platformio 'esptool<5'
+
+      - name: Build
+        run: pio run -d firmware -e tidbit
+
+      - name: Put the firmware in place for the flasher
+        run: |
+          set -e
+          V=$(sed -n 's/.*TIDBIT_VERSION "\(.*\)".*/\1/p' firmware/src/config.h)
+          B=firmware/.pio/build/tidbit
+          APP0=$(ls ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin)
+          mkdir -p flash
+          esptool.py --chip esp32 merge_bin -o flash/tidbit.bin --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 $APP0 0x10000 $B/firmware.bin
+          cp $B/firmware.bin flash/tidbit-update.bin
+          python3 -c "import json; m=json.load(open('manifest.json')); m['version']='$V'; json.dump(m, open('manifest.json','w'), indent=2)"
+          ls -la flash
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add flash manifest.json
+          git diff --cached --quiet || (git commit -m "Tidbit $V firmware [skip ci]" && git pull --rebase && git push)

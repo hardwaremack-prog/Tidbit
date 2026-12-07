@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidbit Flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.0.1/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#2b2a33;--soft:#6b6875;--line:#e6e1d8;--accent:#e86f51}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17161c;--card:#211f27;--ink:#eceaf2;--soft:#a29fae;--line:#34313d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:28px 16px 48px}
+.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hero img{width:200px;max-width:42%;border-radius:14px}
+h1{font-size:34px;margin:0}
+.tag{color:var(--soft);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+ol{padding-left:22px;margin:8px 0}
+li{margin:6px 0}
+esp-web-install-button button,.btn{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+.muted{color:var(--soft);font-size:14px}
+code{background:var(--bg);padding:1px 6px;border-radius:6px}
+img.wide{width:100%;border-radius:12px;margin-top:10px}
+a{color:#3c8dbc}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <img src="docs/case-front.png" alt="The Tidbit case">
+    <div>
+      <h1>Tidbit</h1>
+      <p class="tag">A tiny Tidy gadget: small, but every bit useful.</p>
+      <p class="muted">NodeMCU ESP32 · two-colour 0.96" OLED · microSD in the floppy slot · speaker · battery · Bluetooth keyboard</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Put Tidbit on your ESP32</h2>
+    <ol>
+      <li>Plug the ESP32 board into this computer with a USB cable (switch Tidbit's battery off first).</li>
+      <li>Use <b>Chrome</b> or <b>Edge</b> on a computer, then press the button and pick the board's port.</li>
+      <li>When it says it's done, Tidbit's face appears on the little screen.</li>
+    </ol>
+    <esp-web-install-button manifest="manifest.json">
+      <span slot="unsupported">This browser can't flash boards. Open this page in Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">Flashing needs a secure page (https).</span>
+    </esp-web-install-button>
+    <p class="muted">No port shows up? Install the CP210x or CH340 USB driver for your board, and try another cable (some only charge). If it won't connect, hold the board's BOOT button while it starts.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Then</h2>
+    <ol>
+      <li>On your phone, join the Wi-Fi called <code>Tidbit-XXXX</code> (password <code>tidbit123</code>). Its page opens by itself, or go to <code>10.1.1.250</code>.</li>
+      <li><b>Files</b> is at the top: drop MIDI songs into <code>/music</code>.</li>
+      <li>Under <b>Wi-Fi</b>, join your home network for the weather, news, stocks and the time.</li>
+      <li>Under <b>Bluetooth keyboard</b>, press Look and put your keyboard in pairing mode.</li>
+    </ol>
+    <img class="wide" src="docs/pages.png" alt="Tidbit's pages">
+    <p><a href="https://github.com/hardwaremack-prog/Tidbit">Parts list, wiring, the 3D-printed case and the full guide on GitHub</a></p>
+  </div>
+</main>
+</body>
+</html>

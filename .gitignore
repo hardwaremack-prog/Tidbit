@@ -1,0 +1,7 @@
+firmware/.pio/
+sim/build/
+sim/out/
+sim/U8g2
+__pycache__/
+*.pyc
+.DS_Store

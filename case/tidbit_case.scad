@@ -1,0 +1,254 @@
+// Tidbit case - a tiny classic-computer look: screen up top, the microSD card in the "floppy slot",
+// three buttons on top, speaker grille on the side, USB-C charging and the power switch on the back.
+//
+// Parts (pick one with -D part="..." or change the line below):
+//   "front"   the main shell (print face-down, no supports)
+//   "back"    the sloped back cap (print back-down, no supports)
+//   "buttons" the bar the three tactile switches snap into
+//   "all"     everything laid out for a look
+//   "assembled"  how it fits together
+//
+// All sizes in mm.  Check your parts against the numbers under "parts" before printing.
+
+part = "all";
+
+/* [Body] */
+W   = 61;        // width
+H   = 72;        // height at the front
+D1  = 46;        // depth of the front shell
+D2  = 20;        // depth of the back cap
+SLOPE = 10;      // how much lower the back cap's top is at the very back
+wall = 2.0;      // side / top / bottom walls
+face = 2.4;      // the front face
+r_out = 5;       // corner rounding
+
+/* [Parts inside] */
+oled_pcb   = [27.8, 28.2];     // 0.96" SSD1306 module (width, height)
+oled_win   = [24.0, 13.0];     // the visible window (the lit area is 21.7 x 10.9)
+oled_win_up = 2.4;             // the lit area's centre sits this far above the board's centre (towards the pins)
+screen_z   = 52;               // height of the window's centre
+sd_board   = [24.4, 42];       // microSD adapter module (width, length)
+sd_x       = 38;               // its centre (right of the middle, like the old floppy slot)
+sd_shelf_z = 15;               // top of the shelf it lies on
+slot       = [15, 3.0];        // the card slot
+speaker_d  = 28.4;             // the round speaker
+btn_y      = 31;               // the button row (from the front)
+btn_dx     = 11;               // between buttons
+btn_hole   = 4.2;              // the tactile switches' round stems are 3.5 mm
+tact_h     = 13;               // 6x6 tactile switch, height from its PCB (6x6x13 mm)
+stem_out   = 1.5;              // how far the stems stick up through the top
+
+$fn = 48;
+eps = 0.01;
+
+module rrect(size, r) {           // a rounded rectangle in XY
+  offset(r) offset(-r) square(size);
+}
+// the outer body: front shell (Y 0..D1) + back cap (Y D1..D1+D2) with a sloped top
+module body_outer() {
+  hull() {
+    for (x = [r_out, W - r_out]) {
+      translate([x, r_out, H - r_out]) sphere(r_out);                 // the front top edge
+      translate([x, D1 - r_out, H - r_out]) sphere(r_out);            // flat on top as far as the back cap
+      translate([x, r_out, 0]) cylinder(r = r_out, h = 1);
+      translate([x, D1 + D2 - 3, H - SLOPE - 3]) sphere(3);           // then it slopes down to the back
+      translate([x, D1 + D2 - 3, 0]) cylinder(r = 3, h = 1);
+    }
+    translate([0, r_out, 0]) cube([W, D1 + D2 - r_out, 1]);
+  }
+}
+module body_inner() {
+  hull() {
+    translate([wall, face, wall]) cube([W - 2 * wall, D1 - face, H - 2 * wall]);
+    translate([wall, D1, wall]) cube([W - 2 * wall, eps, H - 2 * wall]);
+    translate([wall, D1 + D2 - wall - eps, wall]) cube([W - 2 * wall, eps, H - SLOPE - 2 * wall]);
+  }
+}
+module shell() { difference() { body_outer(); body_inner(); } }
+
+// ---------------------------------------------------------------- front details
+module bezel_cut() {                // the recessed "CRT" around the screen, with sloped sides
+  bw = 44; bh = 36; d = 1.4;
+  translate([W / 2, -eps, screen_z]) rotate([-90, 0, 0])
+    linear_extrude(d + eps, scale = [(bw - 4) / bw, (bh - 4) / bh]) translate([-bw / 2, -bh / 2]) rrect([bw, bh], 6);
+}
+module window_cut() {
+  translate([W / 2 - oled_win[0] / 2, -1, screen_z - oled_win[1] / 2]) cube([oled_win[0], face + 2, oled_win[1]]);
+}
+module slot_cut() {
+  // a shallow surround, then the slot itself
+  translate([sd_x, -eps, sd_shelf_z + 2.5]) rotate([-90, 0, 0]) linear_extrude(0.8) translate([-(slot[0] + 6) / 2, -(slot[1] + 4) / 2]) rrect([slot[0] + 6, slot[1] + 4], 1.5);
+  translate([sd_x - slot[0] / 2, -1, sd_shelf_z + 2.5 - slot[1] / 2]) cube([slot[0], face + 2, slot[1]]);
+  // a notch for a fingernail
+  translate([sd_x, -eps, sd_shelf_z + 2.5 - slot[1] / 2 - 1.2]) rotate([-90, 0, 0]) cylinder(r = 2.2, h = 0.8);
+}
+module logo_cut() {                 // Tidbit's little smiling face, pressed into the chin
+  s = 7; x0 = 8; z0 = 6; d = 0.6;
+  translate([0, -eps, 0]) rotate([90, 0, 0]) mirror([0, 0, 1]) linear_extrude(d) translate([x0, z0]) {
+    difference() { rrect([s, s], 1.6); translate([0.9, 0.9]) rrect([s - 1.8, s - 1.8], 1); }
+    translate([2.0, 3.9]) square([0.9, 1.2]);       // eyes
+    translate([4.1, 3.9]) square([0.9, 1.2]);
+    translate([2.0, 2.0]) square([3.0, 0.7]);       // smile
+    translate([1.6, 2.4]) square([0.6, 0.6]);
+    translate([4.8, 2.4]) square([0.6, 0.6]);
+  }
+}
+
+// ---------------------------------------------------------------- inside the front shell
+module oled_pocket() {
+  pc = screen_z - oled_win_up;                    // the board's centre height
+  w = oled_pcb[0] + 0.6; h = oled_pcb[1] + 0.6; t = 1.4; depth = 4;
+  translate([W / 2, face, pc]) difference() {
+    translate([-w / 2 - t, -0.4, -h / 2 - t]) cube([w + 2 * t, depth + 0.4, h + 2 * t]);
+    translate([-w / 2, -eps, -h / 2]) cube([w, depth + 1, h]);
+    translate([-11, -eps, h / 2 - 1]) cube([22, depth + 1, t + 2]);      // the pins / wires go out at the top
+    translate([-w / 2 - t - 1, 2.2, -h / 2 + 5]) cube([w + 2 * t + 2, depth, h - 10]);   // room for hot glue at the sides
+  }
+}
+module sd_shelf() {
+  // a shelf the microSD module lies on, its socket right behind the slot; the battery slides in under it
+  len = 34;
+  translate([wall - eps, face - eps, sd_shelf_z - 2]) cube([W - 2 * wall + 2 * eps, len, 2]);
+  // little fences either side of the module
+  for (x = [sd_x - sd_board[0] / 2 - 1.6, sd_x + sd_board[0] / 2 + 0.2]) translate([x, face, sd_shelf_z]) cube([1.4, 16, 2.4]);
+  // chamfered braces under the shelf's back edge (no supports needed)
+  for (x = [wall, W - wall - 2.5]) translate([x, face, wall]) cube([2.5, 3, sd_shelf_z - wall]);
+}
+module speaker_mount() {           // a ring on the right wall to glue the speaker into
+  translate([W - wall, 24, 34]) rotate([0, -90, 0]) difference() {
+    cylinder(d = speaker_d + 3.2, h = 2.4);
+    translate([0, 0, -1]) cylinder(d = speaker_d + 0.4, h = 5);
+  }
+}
+module grille_slots() {            // centred slots
+  for (i = [-3:3]) { L = 8 + (3 - abs(i)) * 5; translate([W - wall - 1, 24 - L / 2, 34 + i * 3.4 - 0.8]) cube([wall + 2, L, 1.6]); }
+}
+module button_ledges() {           // the button bar rests on these
+  zb = H + stem_out - tact_h - 1;                  // the switches sit 1 mm down in the 2 mm bar
+  for (x = [wall - eps, W - wall - 3]) translate([x, btn_y - 8, zb - 2]) cube([3 + eps, 16, 2]);
+  // and a gusset under each, so they print cleanly face-down
+  for (x = [wall - eps, W - wall - 3]) translate([x, btn_y - 8, zb - 5]) cube([3 + eps, 1.6, 5]);
+}
+module button_holes() { for (i = [-1:1]) translate([W / 2 + i * btn_dx, btn_y, H - wall - 1]) cylinder(d = btn_hole, h = wall + 3); }
+module button_marks() {           // ◀ ● ▶ pressed into the top beside the holes
+  z = H - 0.5;
+  translate([W / 2 - btn_dx, btn_y - 5.2, z]) linear_extrude(1) polygon([[-1.4, 0], [1.2, 1.3], [1.2, -1.3]]);
+  translate([W / 2, btn_y - 5.2, z]) cylinder(r = 1.2, h = 1);
+  translate([W / 2 + btn_dx, btn_y - 5.2, z]) linear_extrude(1) polygon([[1.4, 0], [-1.2, 1.3], [-1.2, -1.3]]);
+}
+
+// screws: M3 x 25 from the back, through the back cap's corner posts into the front shell's corner blocks
+screw_pts = [[wall + 4, wall + 4], [W - wall - 4, wall + 4], [wall + 4, H - SLOPE - wall - 4], [W - wall - 4, H - SLOPE - wall - 4]];
+module front_blocks() {
+  for (p = screw_pts) translate([p[0] - 4, D1 - 8, p[1] - 4]) difference() {
+    cube([8, 8, 8]);
+    translate([4, -1, 4]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 10);
+  }
+}
+
+module front() {
+  difference() {
+    union() {
+      intersection() { shell(); translate([-1, -1, -1]) cube([W + 2, D1 + 1, H + 2]); }
+      intersection() {
+        union() { oled_pocket(); sd_shelf(); speaker_mount(); button_ledges(); front_blocks(); }
+        body_outer();
+      }
+      feet_front();
+    }
+    bezel_cut(); window_cut(); slot_cut(); logo_cut();
+    grille_slots(); button_holes(); button_marks();
+  }
+}
+module feet_front() { for (x = [7, W - 7]) translate([x, 7, -0.8]) cylinder(d = 7, h = 0.8 + eps); }
+
+// ---------------------------------------------------------------- the back cap
+usbc_x = 38.5; usbc_z = 5.3;         // the TP4056 module's USB-C (lying on the floor, socket at the back)
+switch_x = 14; switch_z = 9;         // the slide switch
+mcu_usb_z = 36; mcu_usb_y = D1 + D2 - wall - 4.5;   // the ESP32 board's own USB, on the left side
+module back() {
+  difference() {
+    union() {
+      intersection() { shell(); translate([-1, D1, -1]) cube([W + 2, D2 + 2, H + 2]); }
+      intersection() {
+        union() {
+          // corner posts for the screws
+          for (p = screw_pts) translate([p[0], D1, p[1]]) rotate([-90, 0, 0]) cylinder(d = 7, h = D2);
+          // a ledge the ESP32 board stands on (it's stuck to the back with foam tape)
+          translate([wall + 10, D1 + D2 - wall - 7, 19]) cube([W - 2 * wall - 20, 7, 2]);
+          // rails the charger board sits between
+          for (dx = [-10, 8.8]) translate([usbc_x + dx, D1 + D2 - wall - 28, wall]) cube([1.2, 28, 2.5]);
+          // a lip that slides into the front shell
+          lip();
+        }
+        body_outer_lip();
+      }
+      feet_back();
+    }
+    for (p = screw_pts) translate([p[0], D1 - 1, p[1]]) rotate([-90, 0, 0]) {
+      cylinder(d = 3.3, h = D2 + 3);
+      translate([0, 0, D2 - 1.6]) cylinder(d1 = 3.3, d2 = 6.6, h = 1.7 + eps);   // countersink
+    }
+    // USB-C (charging)
+    translate([usbc_x, D1 + D2 - wall - 1, usbc_z]) rotate([-90, 0, 0]) linear_extrude(wall + 2) offset(1.6) square([10 - 3.2, 4.4 - 3.2], center = true);
+    // the slide switch: a slot for its lever and a pocket for the body inside
+    translate([switch_x - 3.5, D1 + D2 - wall - 1, switch_z - 1.5]) cube([7, wall + 2, 3]);
+    // the ESP32 board's USB, for flashing and updates (left side)
+    translate([-1, mcu_usb_y - 6, mcu_usb_z - 4.5]) cube([wall + 2, 12, 9]);
+    // vents on the sloped top, like the old ones
+    for (i = [0:4]) translate([W / 2 - 18, D1 + 3 + i * 3.2, H - SLOPE * (3 + i * 3.2) / D2 - 6]) cube([36, 1.6, 10]);
+  }
+}
+module lip() {
+  difference() {
+    union() {
+      translate([wall + 0.3, D1 - 4, wall + 0.3]) cube([W - 2 * wall - 0.6, 6, H - 2 * wall - 3]);
+      translate([wall - 1, D1, wall - 1]) cube([W - 2 * wall + 2, 2, H - 2 * wall - 1]);     // joins it to the cap's walls
+    }
+    translate([wall + 1.8, D1 - 5, wall + 1.8]) cube([W - 2 * wall - 3.6, 8, H - 2 * wall - 6]);
+    for (p = screw_pts) translate([p[0] - 4.5, D1 - 5, p[1] - 4.5]) cube([9, 5, 9]);
+    translate([usbc_x - 10.5, D1 - 5, -1]) cube([21, 8, wall + 6]);      // the charger board passes under here
+  }
+}
+module body_outer_lip() { hull() { body_outer(); translate([0, D1 - 4, 0]) cube([W, 1, H]); } }
+module feet_back() { for (x = [7, W - 7]) translate([x, D1 + D2 - 9, -0.8]) cylinder(d = 7, h = 0.8 + eps); }
+
+// ---------------------------------------------------------------- the button bar
+// 6x6x13 mm tactile switches press into it; their legs go through, bend them flat and solder wires on
+bar = [W - 2 * wall - 0.6, 16, 2];
+module buttons() {
+  difference() {
+    translate([-bar[0] / 2, -bar[1] / 2, 0]) cube(bar);
+    for (i = [-1:1]) translate([i * btn_dx, 0, 0]) {
+      translate([-3.1, -3.1, 1]) cube([6.2, 6.2, 2]);                       // the switch's body
+      for (sx = [-1, 1]) for (sy = [-1, 1]) translate([sx * 3.25, sy * 2.25, -1]) cylinder(d = 1.3, h = 4);   // its legs
+    }
+    for (x = [-bar[0] / 2 + 6, bar[0] / 2 - 6]) translate([x, 0, -1]) cylinder(d = 3, h = 4);    // glue / zip-tie holes
+  }
+}
+
+// ---------------------------------------------------------------- where the parts go (for the README picture)
+module layout() {
+  // the shell cut in half so the inside shows
+  color("#e9e2d3") intersection() { union() { front(); back(); } translate([-1, -1, -2]) cube([W / 2 - 6, 100, 100]); }
+  pc = screen_z - oled_win_up;
+  color("#1d6fb8") translate([W / 2 - oled_pcb[0] / 2, face + 0.2, pc - oled_pcb[1] / 2]) cube([oled_pcb[0], 3, oled_pcb[1]]);         // OLED
+  color("#7a5cc0") translate([sd_x - sd_board[0] / 2, face + 0.2, sd_shelf_z]) cube([sd_board[0], sd_board[1], 3.5]);                  // microSD module
+  color("#3a9d5d") translate([(W - 50) / 2, face + 0.5, wall]) cube([50, 34, 6]);                                                         // LiPo battery
+  color("#d34b3a") translate([wall + 2, D1 + D2 - wall - 0.8 - 4.8, 21]) cube([51.5, 4.8, 28.3]);                                       // ESP32 board
+  color("#e0a92c") translate([usbc_x - 8.6, D1 + D2 - wall - 28, wall]) cube([17.2, 28, 3.5]);                                         // TP4056 charger
+  color("#e07b2c") translate([wall + 2, 8, sd_shelf_z]) cube([17, 36, 6]);                                                               // MT3608 boost
+  color("#444") translate([W - wall - 5.5, 24, 34]) rotate([0, 90, 0]) cylinder(d = speaker_d - 0.4, h = 5);                           // speaker
+  color("#999") translate([W / 2, btn_y, H + stem_out - tact_h - 1]) buttons();                                                          // button bar
+  for (i = [-1:1]) color("#222") translate([W / 2 + i * btn_dx - 3, btn_y - 3, H + stem_out - tact_h]) { cube([6, 6, 3.5]); translate([3, 3, 0]) cylinder(d = 3.5, h = tact_h); }
+}
+
+// ---------------------------------------------------------------- what to show
+if (part == "front") front();
+else if (part == "back") rotate([-90, 0, 0]) translate([0, -D1 - D2, 0]) back();
+else if (part == "buttons") buttons();
+else if (part == "front_print") translate([0, 0, 0]) rotate([90, 0, 0]) front();
+else if (part == "layout") layout();
+else if (part == "assembled") { color("#e9e2d3") front(); color("#d8cfbd") back();
+  color("#222") translate([W / 2 - oled_win[0] / 2, face + 0.2, screen_z - oled_win[1] / 2]) cube([oled_win[0], 0.4, oled_win[1]]); }
+else { color("#e9e2d3") front(); color("#d8cfbd") translate([W + 15, 0, 0]) back(); color("#b9b1a2") translate([W / 2, -30, 0]) buttons(); }
