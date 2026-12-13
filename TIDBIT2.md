@@ -120,6 +120,16 @@ except `main.cpp` and `ble_kbd.cpp`, which `firmware/p4/` replaces:
 
 The panel, touch and codec start-up come from TidyOS Pro's port to this board, which runs on it already.
 
+## With TidyOS Pro and The Shelf (triple boot)
+
+Tidbit 2 can share the board with TidyOS Pro and The Shelf, like Wayne's board: on the
+**[Tidy Pro Plus flasher](https://hardwaremack-prog.github.io/Tidy-Pro-Plus/)**, pick **ESP32-P4 7" touch** and
+**Triple boot**. After every restart the touch boot menu comes up with three tiles: **TidyOS Pro**, **The Shelf** and
+**Tidbit 2**. It starts the one used last after its countdown. Tidbit 2's **Restart** (in its menu) goes back to the boot menu.
+
+In the triple boot, update Tidbit 2 by installing the triple boot again (leave Erase off). Its own **Update firmware**
+button is turned off there, because the update would land on TidyOS Pro's slot.
+
 ## Not tried on the real board yet
 
 It builds, but nobody has run it on the board yet. Tidbit 2's screen, touch and speaker use the same start-up code as TidyOS Pro's boot menu and The Shelf on this board.

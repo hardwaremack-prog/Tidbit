@@ -6,14 +6,14 @@
 #   firmware/tools/build_p4.sh            -> firmware/.p4build/tidbit2.bin (whole flash) and tidbit2-update.bin
 #
 # Needs: arduino-cli, the esp32 core 3.3.x installed (Boards Manager, or set P4_USER_DIR to a sketchbook with it
-# in hardware/espressif/esp32), and U8g2 2.35.x in the libraries.
+# in hardware/espressif/esp32 with P4_VENDOR=espressif), and U8g2 2.35.x in the libraries.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=.p4build
 rm -rf "$OUT/tidbit2"; mkdir -p "$OUT/tidbit2"
 for f in src/*; do case "$(basename "$f")" in main.cpp|ble_kbd.cpp) ;; *) cp "$f" "$OUT/tidbit2/";; esac; done
 cp p4/* "$OUT/tidbit2/"
-FQBN="espressif:esp32:esp32p4:ChipVariant=postv3,PSRAM=enabled,FlashSize=32M,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=default,PartitionScheme=custom"
+FQBN="${P4_VENDOR:-esp32}:esp32:esp32p4:ChipVariant=postv3,PSRAM=enabled,FlashSize=32M,FlashMode=qio,USBMode=hwcdc,CDCOnBoot=default,PartitionScheme=custom"
 EXTRA=()
 [ -n "${P4_TOOLS_PROPS:-}" ] && read -r -a EXTRA <<< "$P4_TOOLS_PROPS"
 arduino-cli compile --fqbn "$FQBN" "${EXTRA[@]}" \

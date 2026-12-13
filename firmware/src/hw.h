@@ -63,3 +63,6 @@ void netRefreshSoon();                  // weather / news / stocks again now (se
 // web.cpp
 void webBegin();
 void webLoop();
+#ifdef TIDBIT_P4
+bool hwInBootMenuSlot();               // Tidbit 2 started from TidyOS Pro's boot menu (its "extra" slot)
+#endif

@@ -249,6 +249,11 @@ static void apiSet()
 static void apiUpdateData()
 {
   HTTPUpload & up = srv.upload();
+#ifdef TIDBIT_P4
+  // Tidbit 2 started from TidyOS Pro's boot menu runs in its "extra" slot: an update here would land on TidyOS Pro
+  if (up.status == UPLOAD_FILE_START && hwInBootMenuSlot()) { s_upErr = "Tidbit 2 is in TidyOS Pro's boot menu: update it from the Tidy Pro Plus flasher (or put the .bin in the Boot folder on the card)"; return; }
+  if (hwInBootMenuSlot()) return;
+#endif
   if (up.status == UPLOAD_FILE_START) { s_upErr = ""; uiSplash("Updating...", "don't switch off"); if (!Update.begin(UPDATE_SIZE_UNKNOWN)) s_upErr = Update.errorString(); }
   else if (up.status == UPLOAD_FILE_WRITE) { if (!s_upErr.length() && Update.write(up.buf, up.currentSize) != up.currentSize) s_upErr = Update.errorString(); }
   else if (up.status == UPLOAD_FILE_END) { if (!s_upErr.length() && !Update.end(true)) s_upErr = Update.errorString(); }

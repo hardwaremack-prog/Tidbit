@@ -9,6 +9,8 @@
 #include "sdfs.h"
 #include "esp_system.h"
 #include "esp_heap_caps.h"
+#include "esp_ota_ops.h"
+#include "esp_partition.h"
 #include "hw.h"
 #include "tidbit_screen.h"
 
@@ -240,6 +242,22 @@ void hwBtForget() { bleForget(); }
 void hwRestart() { delay(300); ESP.restart(); }
 void applyScreenSettings() { S.contrast = (uint8_t)gSet.contrast; S.flip = gSet.flip; s_reinit = true; }
 
+// ================================================================ with TidyOS Pro (triple boot)
+// The Tidy Pro Plus flasher can put Tidbit 2 in the "extra" slot next to TidyOS Pro and The Shelf. Its boot menu
+// finds it by this line, and Tidbit 2 sets the board back to the menu, so every restart comes back there.
+extern "C" const char TIDBIT2_MARK[] = "TIDBIT2-APP-MARK:" TIDBIT2_VERSION;
+static bool s_menuSlot = false;
+bool hwInBootMenuSlot() { return s_menuSlot; }
+static void bootMenuCheck()
+{
+  const esp_partition_t * run = esp_ota_get_running_partition();
+  const esp_partition_t * menu = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, "menu");
+  if (!run || !menu || strcmp(run->label, "extra") != 0) return;
+  s_menuSlot = true;
+  esp_ota_set_boot_partition(menu);
+  Serial.printf("[Tidbit 2] started from TidyOS Pro's boot menu (%s); a restart goes back to it\n", TIDBIT2_MARK);
+}
+
 // ================================================================ start
 void setup()
 {
@@ -247,8 +265,9 @@ void setup()
   s_dataLock = xSemaphoreCreateRecursiveMutex();
   s_sdLock = xSemaphoreCreateRecursiveMutex();
   pinMode(PIN_AMP_ENABLE, OUTPUT); digitalWrite(PIN_AMP_ENABLE, LOW);
+  bootMenuCheck();
   settingsLoad();
-  Serial.printf("\n[Tidbit 2] %s starting, %u KB free (%u KB PSRAM)\n", TIDBIT_VERSION, ESP.getFreeHeap() / 1024, ESP.getFreePsram() / 1024);
+  Serial.printf("\n[Tidbit 2] %s starting, %u KB free (%u KB PSRAM)  %s\n", TIDBIT_VERSION, ESP.getFreeHeap() / 1024, ESP.getFreePsram() / 1024, TIDBIT2_MARK);
 
   s_lcd = tscreen::begin();
   tscreen::touchBegin();
