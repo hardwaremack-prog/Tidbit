@@ -1,0 +1,8 @@
+Qty,Part,What to look for,Approx. price (USD),Notes
+1,Waveshare ESP32-P4-WIFI6-Touch-LCD-7B,"7 inch 1024x600 touch, ESP32-P4 + ESP32-C6, 32 MB PSRAM, 32 MB flash (comes with a speaker)",47,The standard version or -C (with camera) both fit
+1,microSD card,"Any size, formatted FAT32",5,Files and MIDI songs
+1,microSD extension cable (optional),"TF / micro SD extension, 15-25 cm flat cable with a socket board",3-6,Puts the card in the front floppy slot
+4,Screws,M3 x 30 mm countersunk,0.50,Back cap into the front shell
+4,Foam pads,1-2 mm double-sided foam tape,,On the ends of the four board posts
+1,Filament,About 300 g PLA or PETG,6,Front 176 x 173 x 70 mm and back 176 x 171 x 91 mm: both fit a Bambu A1 mini
+1,USB keyboard / mouse (optional),"Any USB keyboard or mouse, or a wireless one with a USB dongle",,Plugs into the USB-A socket on the left side

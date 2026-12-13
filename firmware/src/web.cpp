@@ -4,7 +4,7 @@
 #include <Arduino.h>
 #include <WebServer.h>
 #include <DNSServer.h>
-#include <SD.h>
+#include "sdfs.h"
 #include <Update.h>
 #include <WiFi.h>
 #include "hw.h"
@@ -183,7 +183,7 @@ static void apiState()
 {
   lockData();
   String j = "{";
-  j += "\"version\":\"" TIDBIT_VERSION "\",\"host\":\"" + jsonEsc(S.host) + "\",\"mode\":\"" + jsonEsc(uiModeName()) + "\"";
+  j += "\"model\":\"" TIDBIT_MODEL "\",\"version\":\"" TIDBIT_VERSION "\",\"host\":\"" + jsonEsc(S.host) + "\",\"mode\":\"" + jsonEsc(uiModeName()) + "\"";
   j += ",\"batt\":{\"mv\":" + String(S.battMv) + ",\"pct\":" + String(S.battPct) + ",\"usb\":" + (S.battUsb ? "true" : "false") + "}";
   j += ",\"wifi\":{\"home\":" + String(S.staOk ? "true" : "false") + ",\"ssid\":\"" + jsonEsc(S.ssid) + "\",\"ip\":\"" + S.ip + "\",\"rssi\":" + String(S.rssi) +
        ",\"ap\":" + (S.apOn ? "true" : "false") + ",\"apName\":\"" + jsonEsc(S.apName) + "\",\"apClients\":" + String(S.apClients) + ",\"saved\":\"" + jsonEsc(gSet.ssid) + "\"}";

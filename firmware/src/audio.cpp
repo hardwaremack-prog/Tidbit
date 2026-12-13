@@ -2,8 +2,12 @@
 // It plays MIDI songs from the SD card's /music folder (one after another, or shuffled) and the games'
 // beeps. Square waves for tunes, triangle for bass, noise for drums: a cheerful chiptune sound.
 #include <Arduino.h>
-#include <SD.h>
+#include "sdfs.h"
+#ifdef TIDBIT_P4
+#include "audio_out.h"          // Tidbit 2: the board's ES8311 codec and amplifier (firmware/p4/audio_out_p4.cpp)
+#else
 #include "driver/i2s.h"
+#endif
 #include "hw.h"
 
 static const int RATE = 22050, BLOCK = 128, VOICES = 8;
@@ -283,13 +287,26 @@ static void audioTask(void *)
       if (acc) sound = true;
       int32_t sm = acc * vol / 40;                       // 8 voices at full: about +-127 at volume 10
       if (sm > 127) sm = 127; if (sm < -127) sm = -127;
-      uint16_t d = (uint16_t)((sm + 128) << 8);
+#ifdef TIDBIT_P4
+      uint16_t d = (uint16_t)(int16_t)(sm << 8);         // signed 16-bit for the codec
+#else
+      uint16_t d = (uint16_t)((sm + 128) << 8);          // the DAC wants it offset (0x8000 = silence)
+#endif
       out[i * 2] = d; out[i * 2 + 1] = d;
     }
     if (sound) quietSince = millis();
     bool want = sound || millis() - quietSince < 1500;
     if (want && !ampOn && vol > 0) { digitalWrite(PIN_AMP_ENABLE, HIGH); ampOn = true; }
     if ((!want || vol == 0) && ampOn) { digitalWrite(PIN_AMP_ENABLE, LOW); ampOn = false; }
+#ifdef TIDBIT_P4
+    if (!want && !s_playing) {                           // nothing to play: rest
+      for (int i = 0; i < BLOCK * 2; ++i) out[i] = 0;
+      audioOutWrite(out, sizeof out);
+      vTaskDelay(pdMS_TO_TICKS(20));
+      continue;
+    }
+    audioOutWrite(out, sizeof out);
+#else
     if (!want && !s_playing) {                           // nothing to play: rest, keep the DAC at the middle
       for (int i = 0; i < BLOCK * 2; ++i) out[i] = 0x8000;
       size_t w; i2s_write(I2S_NUM_0, out, sizeof out, &w, portMAX_DELAY);
@@ -297,6 +314,7 @@ static void audioTask(void *)
       continue;
     }
     size_t w; i2s_write(I2S_NUM_0, out, sizeof out, &w, portMAX_DELAY);
+#endif
   }
 }
 
@@ -306,6 +324,9 @@ void audioBegin()
   for (int c = 0; c < 16; ++c) { s_prog[c] = 0; s_chVol[c] = 100; }
   memset(s_v, 0, sizeof s_v);
   s_master = S.vol;
+#ifdef TIDBIT_P4
+  if (!audioOutBegin(RATE)) { Serial.println("[Tidbit] no sound (the codec didn't start)"); return; }
+#else
   i2s_config_t cfg;
   memset(&cfg, 0, sizeof cfg);
   cfg.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX | I2S_MODE_DAC_BUILT_IN);
@@ -321,5 +342,6 @@ void audioBegin()
   if (i2s_driver_install(I2S_NUM_0, &cfg, 0, nullptr) != ESP_OK) { Serial.println("[Tidbit] no sound (I2S)"); return; }
   i2s_set_pin(I2S_NUM_0, nullptr);
   i2s_set_dac_mode(I2S_DAC_CHANNEL_RIGHT_EN);           // right channel = GPIO 25
+#endif
   xTaskCreatePinnedToCore(audioTask, "audio", 4096, nullptr, 4, nullptr, 1);
 }

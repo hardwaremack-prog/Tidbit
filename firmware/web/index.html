@@ -117,9 +117,9 @@ details summary{cursor:pointer;color:var(--soft)}
 </section>
 
 <section>
-  <h2>⌨️ Bluetooth keyboard <span class="sub" id="btsum"></span></h2>
-  <p class="muted" style="margin-top:0">Tidbit pairs with Bluetooth LE keyboards and mice (most "Bluetooth 4.0 / 5.0" ones). Put yours in pairing mode, then press Look.</p>
-  <div class="row" style="margin-bottom:8px"><button class="main" onclick="btScan()">Look for keyboards</button><button onclick="if(confirm('Forget all paired keyboards and mice?'))post('/api/bt/forget')">Forget all</button></div>
+  <h2>⌨️ <span id="btTitle">Bluetooth keyboard</span> <span class="sub" id="btsum"></span></h2>
+  <p class="muted" style="margin-top:0" id="btHelp">Tidbit pairs with Bluetooth LE keyboards and mice (most "Bluetooth 4.0 / 5.0" ones). Put yours in pairing mode, then press Look.</p>
+  <div class="row" style="margin-bottom:8px" id="btBtns"><button class="main" onclick="btScan()">Look for keyboards</button><button onclick="if(confirm('Forget all paired keyboards and mice?'))post('/api/bt/forget')">Forget all</button></div>
   <div class="muted" id="btstat"></div>
   <div class="list" id="btlist" style="margin-top:8px"></div>
 </section>
@@ -274,6 +274,8 @@ async function state(){try{st=await (await fetch('/api/state')).json()}catch(e){
   $('btsum').textContent=st.bt.kbds+' keyboard'+(st.bt.kbds==1?'':'s')+', '+st.bt.mice+' mice';
   $('wifisum').textContent=st.wifi.home?st.wifi.ssid+' · '+st.wifi.ip+' · '+st.wifi.rssi+' dBm':(st.wifi.saved?'trying '+st.wifi.saved+'…':'not set up');
   $('ver').textContent='version '+st.version;
+  if(st.model==='Tidbit 2'&&!window.t2){window.t2=1;document.title='Tidbit 2';$('btTitle').textContent='USB keyboard / mouse';$('btBtns').hidden=true;
+    $('btHelp').textContent='Tidbit 2 takes keyboards and mice in the USB-A socket on its left side (wireless ones with a USB dongle too). Nothing to pair.'}
   $('about').textContent='Up '+Math.floor(st.up/3600)+'h '+Math.floor(st.up%3600/60)+'m · free memory '+st.heapK+' KB (lowest '+st.minHeapK+' KB) · hotspot '+st.wifi.apName+' ('+st.wifi.apClients+' joined) · battery '+(b.mv?(b.mv/1000).toFixed(2)+' V':'not wired');
   if(!st.sd.in)$('sdinfo').textContent='No SD card in the slot';
   if(!setLoaded){setLoaded=true;fillSet(st.set)}

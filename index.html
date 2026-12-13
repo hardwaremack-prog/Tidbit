@@ -23,6 +23,9 @@ esp-web-install-button button,.btn{font:inherit;font-weight:600;background:var(-
 code{background:var(--bg);padding:1px 6px;border-radius:6px}
 img.wide{width:100%;border-radius:12px;margin-top:10px}
 a{color:#3c8dbc}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+pre.log{max-height:180px;overflow:auto;background:var(--bg);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;margin:8px 0 0}
+label.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0}
 </style>
 </head>
 <body>
@@ -50,6 +53,22 @@ a{color:#3c8dbc}
     <p class="muted">No port shows up? Install the CP210x or CH340 USB driver for your board, and try another cable (some only charge). If it won't connect, hold the board's BOOT button while it starts.</p>
   </div>
 
+
+  <div class="card" id="tidbit2">
+    <h2 style="margin-top:0">Tidbit 2: the 7&Prime; touch screen</h2>
+    <img class="wide" src="docs/tidbit2-front.png" alt="Tidbit 2">
+    <p>For the <b>Waveshare ESP32-P4-WIFI6-Touch-LCD-7B</b>, with 32&nbsp;MB of RAM. Tidbit's pages, games and music fill the 7&Prime; screen as a big glowing two-colour OLED, with three touch buttons under it. Keyboards and mice plug into its USB-A socket.</p>
+    <ol>
+      <li>Plug the board's USB-C port marked <b>UART</b> into this computer.</li>
+      <li>Press the button and pick the board's port. It takes about a minute.</li>
+    </ol>
+    <p class="muted">This takes the board's whole flash, so it replaces TidyOS Pro and The Shelf if they're on it (put them back any time from the Tidy Pro Plus flasher). The touch set-up from TidyOS Pro stays unless you erase.</p>
+    <label class="chk"><input type="checkbox" id="t2Erase"><span>Erase the whole board first <span class="muted">(only if it acts up after installing)</span></span></label>
+    <button class="btn" id="t2Go">Install Tidbit 2</button>
+    <div id="t2Status" hidden><div class="bar"><i id="t2Fill"></i></div><div id="t2Msg"></div></div>
+    <pre class="log" id="t2Log" hidden></pre>
+  </div>
+
   <div class="card">
     <h2 style="margin-top:0">The keyboard and mouse</h2>
     <img class="wide" src="docs/keyboard.png" alt="Tidbit Keyboard">
@@ -73,5 +92,66 @@ a{color:#3c8dbc}
     <p><a href="https://github.com/hardwaremack-prog/Tidbit">Parts list, wiring, the 3D-printed case and the full guide on GitHub</a></p>
   </div>
 </main>
+<script type="module">
+// Tidbit 2 installer (ESP32-P4): esptool-js 0.7.1, which knows the P4 (esp-web-tools here doesn't yet).
+// Copies flash/tidbit2.bin (bootloader, partition table and Tidbit 2), skipping 0x9000-0xDFFF (the settings: Wi-Fi and
+// the touch set-up stay unless Erase is ticked), trying slower links if needed.
+import { ESPLoader, Transport } from 'https://unpkg.com/esptool-js@0.7.1/bundle.js';
+const $ = id => document.getElementById(id);
+const log = (t, nl = true) => { const o = $('t2Log'); o.hidden = false; o.textContent += t + (nl ? '\n' : ''); o.scrollTop = o.scrollHeight; };
+const say = (t, pct) => { $('t2Status').hidden = false; $('t2Msg').innerHTML = t; if (pct !== undefined) $('t2Fill').style.width = pct + '%'; };
+const term = { clean() {}, writeLine(d) { log(d); }, write(d) { log(d, false); } };
+class Fatal extends Error {}
+let busy = false;
+async function flashAt(port, baud, data, erase) {
+  const transport = new Transport(port, false);
+  const loader = new ESPLoader({ transport, baudrate: baud, romBaudrate: 115200, terminal: term });
+  let stage = 'connect';
+  try {
+    say('Connecting&hellip;', 0);
+    await loader.main();
+    if (loader.baudrate !== baud) { stage = 'speed'; throw new Error(`the board couldn't keep up at ${baud} baud`); }
+    const name = loader.chip.CHIP_NAME;
+    if (!name.startsWith('ESP32-P4')) throw new Fatal(`That board is an ${name}, not the ESP32-P4 7" board. Tidbit (the little one) installs with the button further up.`);
+    const rev = await loader.chip.getChipRevision(loader);
+    if (rev < 300) throw new Fatal(`This ESP32-P4 is chip revision v${Math.floor(rev / 100)}.${rev % 100}; Tidbit 2 is built for revision v3 chips.`);
+    stage = 'write';
+    if (erase.todo) { say('Erasing the whole board (up to a minute or two)&hellip;', 0); await loader.eraseFlash(); erase.todo = false; }
+    const t0 = Date.now();
+    await loader.writeFlash({
+      fileArray: [{ data: data.subarray(0, 0x9000), address: 0 }, { data: data.subarray(0xE000), address: 0xE000 }], flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep', eraseAll: false, compress: true,
+      reportProgress: (i, written, size) => { const pct = i === 0 ? 0 : size ? written / size * 100 : 0; say(`Installing at ${baud.toLocaleString()} baud: ${pct.toFixed(0)}% <span class="muted">(${((Date.now() - t0) / 1000).toFixed(0)} s)</span>`, pct); },
+    });
+    stage = 'reset';
+    await loader.after('hard_reset');
+  } catch (e) { e.stage = stage; throw e; }
+  finally { try { await transport.disconnect(); } catch (_) {} }
+}
+$('t2Go').onclick = async () => {
+  if (busy) return;
+  if (!('serial' in navigator)) { say('This needs <b>Chrome</b> or <b>Edge</b> on a computer.'); return; }
+  let port;
+  try { port = await navigator.serial.requestPort(); } catch (_) { return; }
+  busy = true; $('t2Go').disabled = true; $('t2Log').textContent = '';
+  const erase = { todo: $('t2Erase').checked };
+  try {
+    say('Downloading Tidbit 2&hellip;', 0);
+    const r = await fetch('flash/tidbit2.bin', { cache: 'no-store' });
+    if (!r.ok) throw new Fatal(`Couldn't download the firmware (${r.status})`);
+    const data = new Uint8Array(await r.arrayBuffer());
+    let last;
+    for (const baud of [921600, 460800, 230400, 115200]) {
+      log(`\n=== ${baud} baud ===`);
+      try { await flashAt(port, baud, data, erase); say('<b>Done.</b> Tidbit 2 is starting on the screen.', 100); return; }
+      catch (e) { last = e; log(`Failed at ${baud} baud (${e.stage || ''}): ${e.message || e}`); if (e instanceof Fatal) break; await new Promise(r => setTimeout(r, 800)); }
+    }
+    const hint = last instanceof Fatal ? '' : last && last.stage === 'connect'
+      ? ' It never answered: hold <b>BOOT</b>, tap <b>RST</b>, let go of BOOT, and try again. Check it\'s the USB-C port marked <b>UART</b>, and try another cable.'
+      : ' Try another USB cable or port.';
+    say(`<b>Install didn't finish.</b> ${last ? (last.message || last) : ''}${hint}`);
+  } catch (e) { say(`<b>Install didn't start.</b> ${e.message || e}`); }
+  finally { busy = false; $('t2Go').disabled = false; }
+};
+</script>
 </body>
 </html>

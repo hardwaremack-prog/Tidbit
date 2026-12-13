@@ -18,6 +18,11 @@
 
 **[Install it from your browser →](https://hardwaremack-prog.github.io/Tidbit/)** (Chrome or Edge on a computer)
 
+> **New: [Tidbit 2](TIDBIT2.md)**, the big one. The same pages, games and music on the Waveshare ESP32-P4 7" touch board
+> (32 MB of RAM), in a 7" version of the case that prints on a Bambu A1 mini, with **Tidbit Computer 32MB** on the back.
+>
+> <img src="docs/tidbit2-straight.png" alt="Tidbit 2" width="300">
+
 ## What it does
 
 - **Turns pages, like Tidy OLED.** Its face, status, a big clock, a watch face, the weather with a little moving picture, the last 4 days of outside temperatures, news headlines (NPR, BBC or the New York Times), stocks, the sunlit earth, world time, today's affirmation, the color of the day, the board's own health, and the song that's playing. The hints sit in the yellow strip, the content in the blue part.

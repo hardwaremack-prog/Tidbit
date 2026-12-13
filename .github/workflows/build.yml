@@ -37,6 +37,19 @@ jobs:
       - name: Build the mouse
         run: pio run -d accessories/mouse/firmware -e mouse
 
+      - name: Set up arduino-cli for Tidbit 2 (ESP32-P4 needs arduino-esp32 core 3.x)
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Build Tidbit 2 (Waveshare ESP32-P4 7" touch board)
+        run: |
+          set -e
+          U=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $U
+          arduino-cli core install esp32:esp32@3.3.13 --additional-urls $U
+          arduino-cli lib install "U8g2@2.35.30"
+          export ESPTOOL=$(find ~/.arduino15/packages/esp32/tools/esptool_py -type f -name esptool | head -1)
+          firmware/tools/build_p4.sh
+
       - name: Put the firmware in place for the flasher
         run: |
           set -e
@@ -53,6 +66,8 @@ jobs:
           M=accessories/mouse/firmware/.pio/build/mouse
           esptool.py --chip esp32c3 merge_bin -o flash/tidbit-mouse.bin --flash_mode dio --flash_freq 80m --flash_size 4MB \
             0x0 $M/bootloader.bin 0x8000 $M/partitions.bin 0xe000 $APP0 0x10000 $M/firmware.bin
+          cp firmware/.p4build/tidbit2.bin flash/tidbit2.bin
+          cp firmware/.p4build/tidbit2-update.bin flash/tidbit2-update.bin
           python3 -c "import json; m=json.load(open('manifest.json')); m['version']='$V'; json.dump(m, open('manifest.json','w'), indent=2)"
           ls -la flash
           git config user.name "github-actions[bot]"

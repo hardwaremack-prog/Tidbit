@@ -354,7 +354,11 @@ void netBegin()
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP_STA);
   WiFi.setHostname(gSet.host.c_str());
+#ifdef TIDBIT_P4
+  WiFi.setSleep(false);                      // (Tidbit 2: Wi-Fi is the board's ESP32-C6, nothing else shares it)
+#else
   WiFi.setSleep(true);                       // (Bluetooth shares the radio; modem sleep keeps both happy)
+#endif
   startAP();
   if (gSet.ssid.length()) WiFi.begin(gSet.ssid.c_str(), gSet.pass.c_str());
   xTaskCreatePinnedToCore(netTask, "net", 10240, nullptr, 1, nullptr, 0);

@@ -5,3 +5,4 @@ sim/U8g2
 __pycache__/
 *.pyc
 .DS_Store
+firmware/.p4build/

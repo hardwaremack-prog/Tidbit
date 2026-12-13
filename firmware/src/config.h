@@ -3,7 +3,20 @@
 #pragma once
 
 #define TIDBIT_VERSION "1.0.0"
+#define TIDBIT2_VERSION "2.0.0"      // Tidbit 2: the Waveshare ESP32-P4 7" touch board (firmware/p4, -DTIDBIT_P4)
+#ifdef TIDBIT_P4
+#undef TIDBIT_VERSION
+#define TIDBIT_VERSION TIDBIT2_VERSION
+#define TIDBIT_MODEL "Tidbit 2"
+#define TIDBIT_RAM_K 32768           // 32 MB of PSRAM in the P4's package
+#define TIDBIT_KBD_MENU "USB keyboard / mouse"
+#else
+#define TIDBIT_MODEL "Tidbit"
+#define TIDBIT_RAM_K 300             // what's free on a NodeMCU with Wi-Fi + Bluetooth running
+#define TIDBIT_KBD_MENU "Bluetooth keyboard"
+#endif
 
+#ifndef TIDBIT_P4
 // ---- the screen: SSD1306 128x64 (yellow strip = the bottom 16 rows, pins on top, as on TidyOS)
 #define PIN_OLED_SDA      21
 #define PIN_OLED_SCL      22
@@ -31,6 +44,12 @@
 // ---- battery: 100k / 100k divider from the cell's + to GPIO 34 (input only, ADC1)
 #define PIN_BATT_SENSE    34
 #define BATT_DIVIDER      2.0f
+
+#else
+// ---- Tidbit 2: Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. The 7" screen, touch, microSD and codec are on the board
+// (firmware/p4); only the amplifier pin is used by the shared code. Keyboards and mice plug into its USB-A socket.
+#define PIN_AMP_ENABLE    53
+#endif
 
 // ---- the hotspot (same address as TidyOS's)
 #define AP_PASSWORD       "tidbit123"

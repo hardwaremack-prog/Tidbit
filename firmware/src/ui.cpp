@@ -635,8 +635,10 @@ static void drawBoardPage()
   float c = S.cpuTemp;
   snprintf(b, sizeof b, "Chip  %.0fC / %.0fF", c, c * 9 / 5 + 32); g.drawStr(0, 19, b);
   bar(84, 13, 44, (int)((c - 20) * 100 / 60));
-  snprintf(b, sizeof b, "RAM   %uK free", (unsigned)S.freeK); g.drawStr(0, 28, b);
-  bar(84, 22, 44, (int)(100 - S.freeK * 100 / 300));
+  if (S.freeK > 9999) snprintf(b, sizeof b, "RAM   %.1fM free", S.freeK / 1024.0f);
+  else snprintf(b, sizeof b, "RAM   %uK free", (unsigned)S.freeK);
+  g.drawStr(0, 28, b);
+  bar(84, 22, 44, (int)(100 - (int64_t)S.freeK * 100 / TIDBIT_RAM_K));
   if (S.battMv > 500) snprintf(b, sizeof b, "Batt  %.2fV %s", S.battMv / 1000.0f, S.battUsb ? "charging" : "");
   else snprintf(b, sizeof b, "Batt  not wired");
   g.drawStr(0, 37, b);
@@ -648,7 +650,7 @@ static void drawBoardPage()
   g.setFont(u8g2_font_4x6_tr);
   snprintf(b, sizeof b, "Wi-Fi %s  Keyboards %d  Mice %d", S.staOk ? "home" : S.apOn ? "hotspot" : "off", S.kbds, S.mice);
   centre(55, b);
-  snprintf(b, sizeof b, "Tidbit %s  lowest RAM %uK", TIDBIT_VERSION, (unsigned)S.minFreeK);
+  snprintf(b, sizeof b, "%s %s  lowest RAM %uK", TIDBIT_MODEL, TIDBIT_VERSION, (unsigned)S.minFreeK);
   centre(63, b);
 }
 
@@ -793,7 +795,7 @@ static void openMenu(MenuId m, int keepCur = 0)
       add("Music", A_FOLDER, MN_MUSIC);
       add("Stopwatch", A_STOPWATCH);
       add("Go to a page", A_FOLDER, MN_PAGES);
-      add("Bluetooth keyboard", A_FOLDER, MN_BT);
+      add(TIDBIT_KBD_MENU, A_FOLDER, MN_BT);
       add("Wi-Fi & web page", A_WIFI);
       add("Volume", A_VOLUME);
       add("Screen off", A_SCREENOFF);
@@ -931,6 +933,20 @@ static void gameKey(Key k)
 // Bluetooth pairing, the Wi-Fi card, the volume
 static void drawPair(uint32_t now)
 {
+#ifdef TIDBIT_P4
+  // Tidbit 2: keyboards and mice plug into the board's USB-A socket (no pairing)
+  (void)now;
+  header("USB KEYBOARD / MOUSE");
+  g.setFont(u8g2_font_5x7_tr);
+  char b[48];
+  snprintf(b, sizeof b, "%d keyboard%s, %d mice", S.kbds, S.kbds == 1 ? "" : "s", S.mice);
+  centre(26, b);
+  centre(37, "Plug them into the");
+  centre(46, "USB-A socket on the side");
+  hint(56, "hold \x02 back");
+  hint(63, "Most wireless ones work");
+  return;
+#endif
   header("PAIR A KEYBOARD / MOUSE");
   g.setFont(u8g2_font_5x7_tr);
   if (S.btScanning) {
