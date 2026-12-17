@@ -95,12 +95,12 @@ Optional: a **Bluetooth LE** keyboard (a mini one with a touchpad is handy) or a
 
 ## The case
 
-Three printed parts, no supports. Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
+Three printed parts, no supports. **v1.2 (not test printed yet):** the screen surround now sits flat on the plate instead of printing in mid-air, and the front and back have a tear-off brim (same names without `_brim` for the plain parts). Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
 
 | File | Print it |
 |---|---|
-| [`tidbit_front.stl`](case/stl/tidbit_front.stl) | front face down, 0.2 mm layers, 3 walls, 15% infill |
-| [`tidbit_back.stl`](case/stl/tidbit_back.stl) | back face down |
+| [`tidbit_front_brim.stl`](case/stl/tidbit_front_brim.stl) | front face down, 0.2 mm layers, 3 walls, 15% infill |
+| [`tidbit_back_brim.stl`](case/stl/tidbit_back_brim.stl) | back face down |
 | [`tidbit_button_bar.stl`](case/stl/tidbit_button_bar.stl) | flat |
 
 It's 61 × 69 × 72 mm, shaped like the old 128K: a stepped-in base with a shadow line across the front, cooling vents low on both sides, a sloped back with vents, and **Tidbit Computer 512K** pressed into the back. The microSD card goes in the front slot (contacts down, like a floppy). The battery's charging USB-C and the power switch are on the back, and the ESP32's own USB is on the left side for updates. The speaker sits behind the grille on the right.

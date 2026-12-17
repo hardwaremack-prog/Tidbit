@@ -3,6 +3,7 @@
 //
 // Parts (pick one with -D part="..." or change the line below):
 //   "front"   the main shell (print face-down, no supports)
+//   "front_brim", "back_brim"   the same two, turned the right way and with a tear-off brim: print these
 //   "back"    the sloped back cap (print back-down, no supports)
 //   "buttons" the bar the three tactile switches snap into
 //   "all"     everything laid out for a look
@@ -24,7 +25,7 @@ r_out = 5;       // corner rounding
 base_h = 8;      // the 128K-style base: sides step in below this height
 base_side = 2;   // how far the base steps in at the sides
 groove_h = 1.6;  // the shadow line across the front, over the base
-groove_d = 2.2;
+groove_d = 1.2;        // shallow, so the base strip joins the rest of the face early in the print
 
 /* [Parts inside] */
 oled_pcb   = [27.8, 28.2];     // 0.96" SSD1306 module (width, height)
@@ -41,6 +42,12 @@ btn_dx     = 11;               // between buttons
 btn_hole   = 4.2;              // the tactile switches' round stems are 3.5 mm
 tact_h     = 13;               // 6x6 tactile switch, height from its PCB (6x6x13 mm)
 stem_out   = 1.5;              // how far the stems stick up through the top
+
+/* [Printing] */
+brim_w = 8;                // tear-off brim, measured from what touches the plate
+brim_h = 0.2;              // one layer
+brim_gap = 0.13;           // it only touches the part at small tabs
+edge45 = 1 - cos(45);
 
 $fn = 48;
 eps = 0.01;
@@ -65,6 +72,15 @@ module body_main() {
       translate([x, D1 + D2 - 3, 0]) cylinder(r = 3, h = 1);
     }
     translate([0, r_out, 0]) cube([W, D1 + D2 - r_out, 1]);
+    plate_edge(r_out, H - r_out, 0);                                  // 45 degree edges where it sits on the plate,
+    plate_edge(3, H - SLOPE - 3, D1 + D2 - eps);                      // instead of a round-over that starts in mid-air
+  }
+}
+module plate_edge(r, ztop, y) {
+  rr = r - 2 * r * edge45;                                            // where the 45 degree tangent meets the plate
+  translate([0, y + eps, 0]) rotate([90, 0, 0]) linear_extrude(eps) hull() {
+    for (x = [r, W - r]) translate([x, ztop]) circle(rr);
+    translate([r - rr, 0]) square([W - 2 * (r - rr), 1]);
   }
 }
 module body_inner() {
@@ -83,20 +99,29 @@ module body_inner2() {             // the walls step in with the base
 }
 
 // ---------------------------------------------------------------- front details
-module bezel_cut() {                // the recessed "CRT" around the screen, with sloped sides
-  bw = 44; bh = 36; d = 1.4;
-  translate([W / 2, -eps, screen_z]) rotate([-90, 0, 0])
-    linear_extrude(d + eps, scale = [(bw - 4) / bw, (bh - 4) / bh]) translate([-bw / 2, -bh / 2]) rrect([bw, bh], 6);
+module bezel_cut() {                // the "CRT" frame: a thin line pressed into the face.  (It used to be a 1.4 mm deep
+  bw = 44; bh = 32; line = 1.0; d = 0.6;    // recess, which left the whole screen surround printing in mid-air.)
+  translate([W / 2, -eps, screen_z - 1.6]) rotate([-90, 0, 0]) linear_extrude(d + eps) difference() {
+    translate([-bw / 2, -bh / 2]) rrect([bw, bh], 6);
+    translate([-bw / 2 + line, -bh / 2 + line]) rrect([bw - 2 * line, bh - 2 * line], 6 - line);
+  }
+}
+module bevel_cut(w, h, d) {         // an opening that widens towards the front at 45 degrees (prints without supports)
+  hull() {
+    translate([-w / 2 - d, -eps, -h / 2 - d]) cube([w + 2 * d, eps, h + 2 * d]);
+    translate([-w / 2, d, -h / 2]) cube([w, eps, h]);
+  }
 }
 module window_cut() {
   translate([W / 2 - oled_win[0] / 2, -1, screen_z - oled_win[1] / 2]) cube([oled_win[0], face + 2, oled_win[1]]);
+  translate([W / 2, 0, screen_z]) bevel_cut(oled_win[0], oled_win[1], 1.8);
 }
 module slot_cut() {
-  // a shallow surround, then the slot itself
-  translate([sd_x, -eps, sd_shelf_z + 2.5]) rotate([-90, 0, 0]) linear_extrude(0.8) translate([-(slot[0] + 6) / 2, -(slot[1] + 4) / 2]) rrect([slot[0] + 6, slot[1] + 4], 1.5);
+  // a sloped surround, then the slot itself
+  translate([sd_x, 0, sd_shelf_z + 2.5]) bevel_cut(slot[0], slot[1], 1.4);
   translate([sd_x - slot[0] / 2, -1, sd_shelf_z + 2.5 - slot[1] / 2]) cube([slot[0], face + 2, slot[1]]);
   // a notch for a fingernail
-  translate([sd_x, -eps, sd_shelf_z + 2.5 - slot[1] / 2 - 1.2]) rotate([-90, 0, 0]) cylinder(r = 2.2, h = 0.8);
+  translate([sd_x, -eps, sd_shelf_z + 2.5 - slot[1] / 2 - 1.2]) rotate([-90, 0, 0]) cylinder(r1 = 2.6, r2 = 1.2, h = 1.4);
 }
 module logo_cut() {                 // Tidbit's little smiling face, pressed into the chin
   s = 7; x0 = 8; z0 = 11.5; d = 0.6;
@@ -132,7 +157,13 @@ module sd_shelf() {
 }
 module speaker_mount() {           // a ring on the right wall to glue the speaker into
   translate([W - wall, 24, 34]) rotate([0, -90, 0]) difference() {
-    cylinder(d = speaker_d + 3.2, h = 2.4);
+    union() {
+      cylinder(d = speaker_d + 3.2, h = 2.4);
+      intersection() {                             // sloped underside where the ring starts
+        cylinder(d1 = speaker_d + 8, d2 = speaker_d + 3.2, h = 2.4);
+        translate([-20, -20, 0]) cube([40, 14, 3]);
+      }
+    }
     translate([0, 0, -1]) cylinder(d = speaker_d + 0.4, h = 5);
   }
 }
@@ -142,8 +173,11 @@ module grille_slots() {            // centred slots
 module button_ledges() {           // the button bar rests on these
   zb = H + stem_out - tact_h - 1;                  // the switches sit 1 mm down in the 2 mm bar
   for (x = [wall - eps, W - wall - 3]) translate([x, btn_y - 8, zb - 2]) cube([3 + eps, 16, 2]);
-  // and a gusset under each, so they print cleanly face-down
-  for (x = [wall - eps, W - wall - 3]) translate([x, btn_y - 8, zb - 5]) cube([3 + eps, 1.6, 5]);
+  // a 45 degree wedge under each, so they don't start in mid-air
+  for (m = [0, 1]) translate([m * W, 0, 0]) mirror([m, 0, 0]) hull() {
+    translate([wall - eps, btn_y - 8, zb - 2]) cube([3, eps, 2]);
+    translate([wall - eps, btn_y - 11, zb - 2]) cube([eps, 3, 2]);
+  }
 }
 module button_holes() { for (i = [-1:1]) translate([W / 2 + i * btn_dx, btn_y, H - wall - 1]) cylinder(d = btn_hole, h = wall + 3); }
 module button_marks() {           // ◀ ● ▶ pressed into the top beside the holes
@@ -159,6 +193,11 @@ module front_blocks() {
   for (p = screw_pts) translate([p[0] - 4, D1 - 8, p[1] - 4]) difference() {
     cube([8, 8, 8]);
     translate([4, -1, 4]) rotate([-90, 0, 0]) cylinder(d = 2.6, h = 10);
+  }
+  // the upper two only hang on the side walls: a 45 degree wedge under each
+  for (m = [0, 1]) translate([m * W, 0, H - SLOPE - wall - 8]) mirror([m, 0, 0]) hull() {
+    translate([wall - eps, D1 - 8, 0]) cube([8, eps, 7]);
+    translate([wall - eps, D1 - 16, 0]) cube([eps, 8, 7]);
   }
 }
 
@@ -315,11 +354,32 @@ module xray() {
 }
 $show_shell = true;
 
+// ---------------------------------------------------------------- ready for the plate, with a tear-off brim
+module front_flat() { rotate([90, 0, 0]) front(); }
+module back_flat()  { rotate([-90, 0, 0]) translate([0, -D1 - D2, 0]) back(); }
+module footprint() { offset(-1) offset(1) projection(cut = true) translate([0, 0, -brim_h / 2]) children(); }
+module outline_only() { difference() { offset(brim_w) children(); offset(brim_gap) children(); offset(-1) hull() children(); } }   // outside only, none in the holes
+module with_brim(cx, cy) {
+  children();
+  linear_extrude(brim_h) {
+      outline_only() footprint() children();
+      intersection() {                              // the tabs that hold it on
+        difference() { offset(0.6) footprint() children(); offset(-0.4) footprint() children(); offset(-1) hull() footprint() children(); }
+        union() {
+          for (i = [-2:2]) translate([cx + i * 10 - 0.4, cy - 60]) square([0.8, 120]);
+          for (i = [-3:3]) translate([cx - 60, cy + i * 10 - 0.4]) square([120, 0.8]);
+        }
+      }
+  }
+}
+
 // ---------------------------------------------------------------- what to show
 if (part == "front") front();
 else if (part == "back") rotate([-90, 0, 0]) translate([0, -D1 - D2, 0]) back();
 else if (part == "buttons") buttons();
 else if (part == "front_print") translate([0, 0, 0]) rotate([90, 0, 0]) front();
+else if (part == "front_brim") with_brim(W / 2, -H / 2) front_flat();
+else if (part == "back_brim") with_brim(W / 2, (H - SLOPE) / 2) back_flat();
 else if (part == "layout") layout();
 else if (part == "xray") xray();
 else if (part == "xray_parts") { $show_shell = false; xray(); }
