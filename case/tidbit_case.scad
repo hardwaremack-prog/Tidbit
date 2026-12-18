@@ -68,6 +68,8 @@ module body_main() {
       translate([x, r_out, H - r_out]) sphere(r_out);                 // the front top edge
       translate([x, D1 - r_out, H - r_out]) sphere(r_out);            // flat on top as far as the back cap
       translate([x, r_out, 0]) cylinder(r = r_out, h = 1);
+    }
+    for (x = [3, W - 3]) {                                            // full width at the back too
       translate([x, D1 + D2 - 3, H - SLOPE - 3]) sphere(3);           // then it slopes down to the back
       translate([x, D1 + D2 - 3, 0]) cylinder(r = 3, h = 1);
     }
@@ -83,7 +85,18 @@ module plate_edge(r, ztop, y) {
     translate([r - rr, 0]) square([W - 2 * (r - rr), 1]);
   }
 }
-module body_inner() {
+module body_inner() {              // rounded like the outside, so the top corners keep a full wall
+  intersection() { body_inner_box(); inner_round(0); }
+}
+module inner_round(gap) {          // the outside shape moved in by the wall thickness (and a bit more, for the lip)
+  t = wall + gap;
+  hull() {
+    for (x = [r_out, W - r_out]) for (y = [r_out - 4, D1 - r_out]) translate([x, y, H - r_out]) sphere(r_out - t);
+    for (x = [3, W - 3]) translate([x, D1 + D2 - 3, H - SLOPE - 3]) sphere(3 - t);
+    translate([t, 0, 0]) cube([W - 2 * t, D1 + D2, 1]);
+  }
+}
+module body_inner_box() {
   hull() {
     translate([wall, face, wall]) cube([W - 2 * wall, D1 - face, H - 2 * wall]);
     translate([wall, D1, wall]) cube([W - 2 * wall, eps, H - 2 * wall]);
@@ -239,10 +252,13 @@ module back() {
           translate([wall + 10, D1 + D2 - wall - 7, 19]) cube([W - 2 * wall - 20, 7, 2]);
           // rails the charger board sits between
           for (dx = [-10, 8.8]) translate([usbc_x + dx, D1 + D2 - wall - 28, wall]) cube([1.2, 28, 2.5]);
-          // a lip that slides into the front shell
-          lip();
+          // a lip that slides into the front shell, following its rounded corners
+          intersection() { lip(); union() {
+            inner_round(0.3);
+            translate([-1, D1, -1]) cube([W + 2, D2 + 2, H + 2]);
+          } }
         }
-        body_outer_lip();
+        body_outer();
       }
       feet_back();
     }
@@ -287,7 +303,6 @@ module lip() {
     translate([usbc_x - 10.5, D1 - 5, -1]) cube([21, 8, wall + 6]);      // the charger board passes under here
   }
 }
-module body_outer_lip() { hull() { body_outer(); translate([0, D1 - 4, 0]) cube([W, 1, H]); } }
 module feet_back() { for (x = [7, W - 7]) translate([x, D1 + D2 - 9, -0.8]) cylinder(d = 7, h = 0.8 + eps); }
 
 // ---------------------------------------------------------------- the button bar

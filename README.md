@@ -95,7 +95,7 @@ Optional: a **Bluetooth LE** keyboard (a mini one with a touchpad is handy) or a
 
 ## The case
 
-Three printed parts, no supports. **v1.2 (not test printed yet):** the screen surround now sits flat on the plate instead of printing in mid-air, and the front and back have a tear-off brim (same names without `_brim` for the plain parts). Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
+Three printed parts, no supports. **v1.3 (not test printed yet):** the top corners now have a full 2 mm wall and the back is full width. From v1.2: the screen surround now sits flat on the plate instead of printing in mid-air, and the front and back have a tear-off brim (same names without `_brim` for the plain parts). Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
 
 | File | Print it |
 |---|---|
