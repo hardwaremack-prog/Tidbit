@@ -66,7 +66,7 @@ A full-size **Tidbit Keyboard** (65 MX-style keys, hand-wired, on a NodeMCU ESP3
 | 1 | **Boost** | MT3608 step-up module | $1 |
 | 1 | **Switch** | SS12D00 mini slide switch | 20¢ |
 | 2 | Resistors | 100 kΩ | 5¢ |
-| 4 | Screws | M3 × 25 mm countersunk | 50¢ |
+| 4 | Screws | **#6 × 1" drywall screws**, fine thread. ⚠️ **No longer than 1"**: the lower two point at the battery | 50¢ |
 | | Wire, heat-shrink, foam tape, ~60 g of filament | | $3 |
 
 Optional: a **Bluetooth LE** keyboard (a mini one with a touchpad is handy) or a BLE mouse. The same list as a spreadsheet: [BOM.csv](BOM.csv).
@@ -95,7 +95,7 @@ Optional: a **Bluetooth LE** keyboard (a mini one with a touchpad is handy) or a
 
 ## The case
 
-Three printed parts, no supports. **v1.3 (not test printed yet):** the top corners now have a full 2 mm wall and the back is full width. From v1.2: the screen surround now sits flat on the plate instead of printing in mid-air, and the front and back have a tear-off brim (same names without `_brim` for the plain parts). Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
+Three printed parts, no supports. **v1.4 (not test printed yet):** bigger, deeper name on the back, and holes countersunk for #6 × 1" drywall screws. From v1.3: the top corners now have a full 2 mm wall and the back is full width. From v1.2: the screen surround now sits flat on the plate instead of printing in mid-air, and the front and back have a tear-off brim (same names without `_brim` for the plain parts). Open [`case/tidbit_case.scad`](case/tidbit_case.scad) in OpenSCAD to change sizes; the STL files are ready to print:
 
 | File | Print it |
 |---|---|
@@ -117,7 +117,9 @@ It's 61 × 69 × 72 mm, shaped like the old 128K: a stepped-in base with a shado
 4. **Speaker:** glue it into the ring behind the right-side grille. The PAM8302 and the MT3608 sit on the shelf beside the SD module (foam tape).
 5. **Battery:** slide it in under the shelf.
 6. **Back cap:** the TP4056 goes between the rails on its floor, USB-C into the hole. Glue the slide switch behind its slot. Stick the ESP32 to the back with foam tape, chip side to the back, standing on the ledge, its USB end against the left wall at the side hole.
-7. Check the wiring and the 5 V, slide the cap on, and fit the four M3 screws from the back.
+7. Check the wiring and the 5 V, push the battery all the way forward, slide the cap on, and turn the four #6 × 1" drywall screws in from the back **by hand** until snug.
+
+> ⚠️ **Never use screws longer than 1" (25 mm).** The two lower ones point at the LiPo battery. A 1¼" screw would go into it, and a punctured LiPo can catch fire. The old M3 × 25 mm screws sink too deep in this back (v1.4 and up), so don't use those either.
 
 ## Install the firmware
 

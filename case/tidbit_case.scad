@@ -238,16 +238,28 @@ module feet_front() { for (x = [7, W - 7]) translate([x, 7, -0.8]) cylinder(d = 
 
 // ---------------------------------------------------------------- the back cap
 usbc_x = 38.5; usbc_z = 5.3;         // the TP4056 module's USB-C (lying on the floor, socket at the back)
-switch_x = 14; switch_z = 9;         // the slide switch
+switch_x = 17; switch_z = 9;         // the slide switch
 mcu_usb_z = 36; mcu_usb_y = D1 + D2 - wall - 4.5;   // the ESP32 board's own USB, on the left side
+// Screws: four #6 x 1 inch (25 mm) drywall screws, fine thread.  NOT LONGER: the two lower ones point at the battery.
+screw_hole = 4.3;        // the thread passes freely through the back (3.4 - 4.0 mm) and bites into the front
+screw_head = 8.8;        // the bugle head is 8.0 - 8.5 mm
+screw_sink = 2.0;        // the head sits this far below the surface...
+screw_cone = 3.2;        // ...on a cone this long
+module screw_pads() {    // solid corners round the heads, out to the full width (the base steps in 2 mm there)
+  for (p = screw_pts) translate([p[0], D1 + D2, p[1]]) rotate([90, 0, 0]) {
+    cylinder(d = 11.8, h = 7);
+    translate([0, 0, 7 - eps]) cylinder(d1 = 11.8, d2 = 8, h = 2);
+  }
+}
 module back() {
   difference() {
     union() {
+      screw_pads();
       intersection() { shell(); translate([-1, D1, -1]) cube([W + 2, D2 + 2, H + 2]); }
       intersection() {
         union() {
           // corner posts for the screws
-          for (p = screw_pts) translate([p[0], D1, p[1]]) rotate([-90, 0, 0]) cylinder(d = 7, h = D2);
+          for (p = screw_pts) translate([p[0], D1, p[1]]) rotate([-90, 0, 0]) cylinder(d = 8.3, h = D2);
           // a ledge the ESP32 board stands on (it's stuck to the back with foam tape)
           translate([wall + 10, D1 + D2 - wall - 7, 19]) cube([W - 2 * wall - 20, 7, 2]);
           // rails the charger board sits between
@@ -263,8 +275,9 @@ module back() {
       feet_back();
     }
     for (p = screw_pts) translate([p[0], D1 - 1, p[1]]) rotate([-90, 0, 0]) {
-      cylinder(d = 3.3, h = D2 + 3);
-      translate([0, 0, D2 - 1.6]) cylinder(d1 = 3.3, d2 = 6.6, h = 1.7 + eps);   // countersink
+      cylinder(d = screw_hole, h = D2 + 3);
+      translate([0, 0, D2 + 1 - screw_sink - screw_cone]) cylinder(d1 = screw_hole, d2 = screw_head, h = screw_cone + eps);   // countersink
+      translate([0, 0, D2 + 1 - screw_sink]) cylinder(d = screw_head, h = screw_sink + 1);
     }
     // USB-C (charging)
     translate([usbc_x, D1 + D2 - wall - 1, usbc_z]) rotate([-90, 0, 0]) linear_extrude(wall + 2) offset(1.6) square([10 - 3.2, 4.4 - 3.2], center = true);
@@ -278,18 +291,18 @@ module back() {
     for (i = [0:4]) translate([W / 2 - 18, D1 + 3 + i * 3.2, H - SLOPE * (3 + i * 3.2) / D2 - 6]) cube([36, 1.6, 10]);
   }
 }
-label1 = "Tidbit Computer";     // the name on the back
 label2 = "512K";
 label_font = "Liberation Sans:style=Bold";
-module back_label() {
-  translate([W / 2, D1 + D2 + eps, 40]) rotate([90, 0, 0]) mirror([1, 0, 0]) linear_extrude(0.7) {
-    text(label1, size = 4.2, font = label_font, halign = "center", valign = "baseline");
-    translate([0, -8.5]) text(label2, size = 6.5, font = label_font, halign = "center", valign = "baseline");
+module back_label() {          // big, bold and 1.2 mm deep (the wall is 2 mm)
+  translate([W / 2, D1 + D2 + eps, 0]) rotate([90, 0, 0]) mirror([1, 0, 0]) linear_extrude(1.2 + eps) {
+    translate([0, 38.2]) text("Tidbit", size = 8.6, font = label_font, halign = "center", spacing = 1.06);
+    translate([0, 28.0]) text("Computer", size = 6.9, font = label_font, halign = "center", spacing = 1.06);
+    translate([0, 15.0]) text(label2, size = 9.6, font = label_font, halign = "center", spacing = 1.06);
   }
-  // a thin rounded frame around it, like an old maker's plate
-  translate([W / 2, D1 + D2 + eps, 37]) rotate([90, 0, 0]) linear_extrude(0.5) difference() {
-    offset(2.5) square([46, 13], center = true);
-    offset(2) square([46, 13], center = true);
+  // a rounded frame around it, like an old maker's plate
+  translate([W / 2, D1 + D2 + eps, 30.8]) rotate([90, 0, 0]) linear_extrude(0.8 + eps) difference() {
+    offset(3) square([46, 32], center = true);
+    offset(2) square([46, 32], center = true);
   }
 }
 module lip() {

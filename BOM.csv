@@ -12,7 +12,7 @@ Qty,Part,What to look for,Approx. price (USD),Notes
 1,Slide switch,"SS12D00 mini slide switch (or any small SPDT)",0.20,Power on/off on the back
 2,Resistors,"100 k ohm, 1/4 W",0.05,Let Tidbit read its battery level (GPIO 34)
 1,Wire,"26-28 AWG silicone wire or Dupont jumpers, heat-shrink",2,
-4,Screws,"M3 x 25 mm countersunk",0.50,Back cap to the front shell
+4,Screws,"#6 x 1 in drywall screws, fine thread",0.50,Back cap to the front shell. NO LONGER THAN 1 in: the lower two point at the battery
 1,Filament,"about 60 g PLA or PETG (cream / platinum looks classic)",1.50,Three printed parts
 ,,,,
 ,Total,,about 25-35,
